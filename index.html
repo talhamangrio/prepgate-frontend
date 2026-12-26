@@ -158,11 +158,17 @@
       <div class="exam-shell">
         <div class="exam-topbar">
           <div class="exam-topbar-inner">
+            <button id="exam-quit" aria-label="Exit test" title="Exit test" disabled><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
             <div class="exam-topbar-title">
               <span class="name" id="exam-test-name">Test</span>
               <span class="progress" id="exam-progress-text">Question 1 of 0</span>
             </div>
             <div class="exam-timer" id="exam-timer">50:00</div>
+            <nav class="exam-controls" aria-label="Question navigation">
+              <button class="btn" id="exam-prev">← Previous</button>
+              <button class="btn" id="exam-next">Next →</button>
+              <button class="btn hidden" id="exam-submit">Submit test</button>
+            </nav>
           </div>
           <div class="exam-progress-bar"><div class="exam-progress-fill" id="exam-progress-fill" style="width:0%"></div></div>
         </div>
@@ -172,14 +178,16 @@
           <div class="exam-question-text" id="exam-question-text">Loading…</div>
           <div class="exam-options" id="exam-options"></div><div id="map-tools"><span id="answered"></span><button id="review-flag" aria-pressed="false">Flag for review</button></div><nav id="question-map" aria-label="Jump to question"></nav>
         </div>
-        <div class="exam-bottombar">
-          <div class="exam-bottombar-inner">
-            <button class="btn btn-ghost" id="exam-prev">← Previous</button>
-            <button class="btn btn-danger" id="exam-quit">Save & Quit</button>
-            <button class="btn btn-primary" id="exam-next">Next →</button>
-            <button class="btn btn-gold hidden" id="exam-submit">✓ Submit Test</button>
+        <dialog id="exam-dialog" aria-labelledby="decision-title" aria-describedby="decision-copy">
+          <div class="decision-label" id="decision-count"></div>
+          <h2 id="decision-title"></h2>
+          <p id="decision-copy"></p>
+          <p id="decision-error" role="alert"></p>
+          <div class="decision-actions">
+            <button class="btn btn-ghost" autofocus id="keep-going">Keep working</button>
+            <button class="btn btn-primary" id="confirm-exam"></button>
           </div>
-        </div>
+        </dialog>
       </div>
     </section>
 

@@ -1,6 +1,6 @@
 :root {
-  --font-display:'DM Sans Variable',sans-serif;
-  --font-body:var(--font-display);
+  --font-display:'Plus Jakarta Sans Variable',sans-serif;
+  --font-body:'Inter Variable',sans-serif;
   --serif:'Fraunces Variable',Georgia,serif;
   --ink:#142944;--accent:#1746b6;--deep:#10264c;--paper:#fff;
   --blue-deep:var(--deep);--blue-darkest:var(--ink);--text-darkest:var(--ink);

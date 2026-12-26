@@ -1,4 +1,5 @@
-import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource-variable/inter';
 import '@fontsource-variable/fraunces';
 import {Keys,Overview,mount,illustrations} from './Portal';
 import './index.css';
@@ -7,6 +8,7 @@ import '@fontsource-variable/fraunces/wght-italic.css';
 import './studio.css';
 import './report.css';
 import './shell.css';
+import './exam.css';
 import {motionOff,setupChapters} from './shell';
 import {headerEffects, keyEffects, subjectIcon} from './interaction';
 import {report} from './report';
@@ -185,6 +187,13 @@ async function api(path: string, opts: RequestInit = {}): Promise<any> {
 let pending:any=null;
 let direct=new URLSearchParams(location.search).get('test');
 function showView(id: string) {
+  if (id !== 'view-4' && examActive) {
+    examActive = false;
+    clearInterval(examTimer);
+    clearInterval(autoSaveTimer);
+    decision().close();
+    if (history.state?.exam) history.back();
+  }
   $('site-header')!.hidden=['view-0','view-4','view-9'].includes(id);
   const section=({'view-2':'tests','view-3':'tests','view-5':'tests','view-6':'tests','view-8':'announcements','view-10':'developers','view-11':'contact'} as Record<string,string>)[id];
   $$('.site-links a').forEach(link=>{
@@ -718,6 +727,7 @@ function openOrganiserModal(org: any, onConfirm: () => void) {
 async function startExam(resume = false) {
   if (!currentTest) return;
   const t = currentTest;
+  $<HTMLButtonElement>('exam-quit')!.disabled = true;
   if(!currentUser){
     try{
       const data=await api('/api/auth/guest',{method:'POST',body:JSON.stringify({name:$<HTMLInputElement>('guest-name')?.value})});
@@ -731,7 +741,7 @@ async function startExam(resume = false) {
   submitting = false;
   const submitBtn = $('exam-submit') as HTMLButtonElement | null;
   const nextBtn = $('exam-next') as HTMLButtonElement | null;
-  if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '✓ Submit Test'; }
+  if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Submit test'; }
   if (nextBtn) { nextBtn.disabled = false; }
 
   try {
@@ -758,6 +768,9 @@ async function startExam(resume = false) {
     renderQuestion();
     startExamTimer();
     startAutoSave();
+    examActive = true;
+    $<HTMLButtonElement>('exam-quit')!.disabled = false;
+    if (!history.state?.exam) history.pushState({exam:true}, '');
   } catch (err: any) {
     // If it's a 401, the api() helper already cleared the token and
     // redirected to login — no need for another alert.
@@ -780,6 +793,8 @@ function refreshMap(){
 }
 function renderQuestion() {
   if (!questions.length) return;
+  window.scrollTo({top:0,behavior:'instant'});
+  $<HTMLButtonElement>('exam-prev')!.disabled = currentQuestionIndex === 0;
   refreshMap();
   if(!motionOff)
     $('exam-options')!.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'});
@@ -830,7 +845,7 @@ function renderQuestion() {
       userAnswers[q._id] = L;refreshMap();
       opts.querySelectorAll('.exam-option').forEach(o => o.classList.remove('selected'));
       b.classList.add('selected');
-      if(currentTest?.price)saveSession();
+      saveSession();
     });
   });
 }
@@ -868,20 +883,40 @@ function startAutoSave() {
   autoSaveTimer = setInterval(saveSession, 30000);
 }
 
-async function saveSession() {
-  if (!currentTest) return;
-  try {
-    await api('/api/exam/session/save', {
-      method: 'POST',
-      body: JSON.stringify({
-        testId: currentTest._id, runId,
-        currentIndex: currentQuestionIndex,
-        answers: userAnswers,
-        remainingTime,
-        startedAt: examStartedAt
-      })
-    });
-  } catch {}
+let examActive = false;
+let saving = Promise.resolve(true);
+function saveSession() {
+  if (!currentTest || !examActive) return Promise.resolve(false);
+  const body = JSON.stringify({testId:currentTest._id, runId, currentIndex:currentQuestionIndex,
+    answers:userAnswers, remainingTime, startedAt:examStartedAt});
+  // Serialize answer writes so a slow request can't overwrite the exit snapshot.
+  saving = saving.then(async () => {
+    try {
+      await api('/api/exam/session/save', {method:'POST', body, keepalive:true});
+      return true;
+    } catch { return false; }
+  });
+  return saving;
+}
+
+const decision = () => $<HTMLDialogElement>('exam-dialog')!;
+let leaving = false;
+function askExam(action:'leave'|'submit') {
+  if (!examActive || submitting || leaving) return;
+  const dialog = decision();
+  const answered = questions.filter(q=>userAnswers[q._id]).length;
+  const blank = questions.length - answered;
+  dialog.dataset.action = action;
+  $('decision-count')!.textContent = answered+' of '+questions.length+' answered';
+  $('decision-title')!.textContent = action==='leave' ? 'Leave this test?' : 'Submit your answers?';
+  $('decision-copy')!.textContent = action==='leave'
+    ? 'Your answers and current question will be saved.' + (currentTest?.price
+      ? ' The timer keeps running. Resume before time runs out.'
+      : currentUser?.guest ? ' Resume in this browser on this device.' : ' You can resume this attempt later.')
+    : [blank && blank+' unanswered',flagged.size && flagged.size+' flagged'].filter(Boolean).join(' · ') + '. You can still go back and review your answers.';
+  $('decision-error')!.textContent = '';
+  $('confirm-exam')!.textContent = action==='leave' ? 'Save & quit' : 'Submit test';
+  if (!dialog.open) dialog.showModal();
 }
 
 // Double-submit guard — prevents the "Alice clicked Submit twice and got
@@ -896,6 +931,7 @@ async function submitExam(auto = false) {
   if (submitting) return;
   if (!currentTest) return;
   submitting = true;
+  decision().close();
 
   // Disable both possible submit triggers immediately (visual feedback)
   const submitBtn = $('exam-submit') as HTMLButtonElement | null;
@@ -907,7 +943,7 @@ async function submitExam(auto = false) {
   if (autoSaveTimer) clearInterval(autoSaveTimer);
 
   try {
-    if (!auto) await saveSession();
+    if (!auto) await saveSession(); else await saving;
     const result = await api('/api/exam/submit', {
       method: 'POST',
       body: JSON.stringify({
@@ -927,7 +963,7 @@ async function submitExam(auto = false) {
     if (err.status === 401) return;
     // Re-enable on error so the user can retry
     submitting = false;
-    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '✓ Submit Test'; }
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Submit test'; }
     if (nextBtn) { nextBtn.disabled = false; }
     alert('Submit failed: ' + err.message);
     showView('view-3');loadTestDetail();
@@ -2047,17 +2083,39 @@ function wireEvents() {
     // Submit button is only visible on the last question (toggled by renderQuestion).
     // submitExam() has its own double-click guard via `submitting` flag.
     const blank=questions.filter(q=>!userAnswers[q._id]).length;
-    if((blank||flagged.size)&&!confirm(`Submit with ${blank} unanswered and ${flagged.size} flagged?`))return;
+    if (blank || flagged.size) return askExam('submit');
     submitExam(false);
   });
-  $('exam-quit')?.addEventListener('click', async () => {
-    if (!confirm('Save & quit? You can resume this test later.')) return;
-    await saveSession();
-    if (examTimer) clearInterval(examTimer);
-    if (autoSaveTimer) clearInterval(autoSaveTimer);
+  $('exam-quit')!.onclick = () => askExam('leave');
+  $('keep-going')!.onclick = () => decision().close();
+  decision().oncancel = event => { if (leaving) event.preventDefault(); };
+  window.addEventListener('popstate', () => {
+    if (!examActive || history.state?.exam) return;
+    history.pushState({exam:true}, '');
+    askExam('leave');
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && examActive && !submitting && !leaving) saveSession();
+  });
+  $('confirm-exam')!.onclick = async () => {
+    if (leaving || submitting) return;
+    if (decision().dataset.action==='submit') return submitExam(false);
+    leaving = true;
+    const confirm = $<HTMLButtonElement>('confirm-exam')!;
+    const cancel = $<HTMLButtonElement>('keep-going')!;
+    confirm.disabled = cancel.disabled = true;
+    confirm.textContent = 'Saving…';
+    const ok = await saveSession();
+    confirm.disabled = cancel.disabled = leaving = false;
+    confirm.textContent = 'Save & quit';
+    if (!examActive || submitting) return;
+    if (!ok) {
+      $('decision-error')!.textContent = 'Could not save. Check your connection and try again.';
+      return;
+    }
     showView('view-3');
     loadTestDetail();
-  });
+  };
 
   // Admin tests tab buttons
   $('admin-new-test-btn')?.addEventListener('click', newTestForm);

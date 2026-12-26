@@ -1014,30 +1014,6 @@ a:hover { text-decoration: underline; }
 }
 .exam-option-text { flex: 1; line-height: 1.4; }
 
-.exam-bottombar {
-  position: fixed;
-  bottom: 0; left: 0; right: 0;
-  background: var(--white);
-  border-top: 1px solid var(--blue-border);
-  box-shadow: 0 -4px 12px rgba(0, 51, 102, 0.08);
-  z-index: 20;
-}
-.exam-bottombar-inner {
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 14px 20px;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-.exam-bottombar-inner .btn { flex: 1; }
-@media (max-width: 480px) {
-  .exam-bottombar-inner { flex-direction: column-reverse; }
-  .exam-bottombar-inner .btn { width: 100%; flex: none; }
-  .exam-topbar-inner { padding: 10px 14px; }
-  .exam-body { padding: 16px 14px 140px; }
-}
-
 /* =========================================
    13. RESULTS
    ========================================= */

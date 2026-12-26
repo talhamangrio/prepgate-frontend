@@ -1,0 +1,48 @@
+/* Type shared by student and staff screens */
+body {letter-spacing:-.012em}
+button,input,textarea,select {letter-spacing:inherit}
+:is(.admin-card-name,.page-title,.library-title,.stat-value,.admin-title,.brand-name,.exam-question-text) {font-family:var(--font-display)}
+.admin-nav-item,.admin-table td,.form-label,.exam-option-text {font-family:var(--font-body);line-height:1.55}
+.form-textarea:not([name=csv]) {font:400 15px/1.6 var(--font-body)}
+.catalogue h1,.auth-art h2 {letter-spacing:-.06em;line-height:1.07}
+#test-detail-card .page-title,.report-heading h1 {letter-spacing:-.045em;line-height:1.16}
+.exam-topbar-inner {max-width:1220px;padding:17px 4%;gap:18px}
+.exam-topbar-title {gap:5px}
+.exam-topbar-title .name {font-size:17px;letter-spacing:-.025em}
+.exam-topbar-title .progress {font-size:13px}
+.exam-timer {border-radius:11px;font:650 17px/1.2 var(--font-body);padding:11px 15px;letter-spacing:.015em}
+#exam-quit,.exam-controls .btn {display:flex;align-items:center;justify-content:center;min-height:44px;color:white;background:transparent;border:1px solid #ffffff47;border-radius:11px;transition:background .2s,transform .2s}
+#exam-quit {flex:none;width:44px}
+.exam-controls {display:flex;gap:8px}
+.exam-controls .btn {padding:0 18px;font:580 14px var(--font-body)}
+#exam-next,#exam-submit {background:white;color:var(--night)}
+.exam-controls .btn:disabled {opacity:.46;cursor:default}
+#exam-quit:hover,#exam-prev:enabled:hover {background:#ffffff21}
+#exam-next:hover,#exam-submit:hover {background:var(--starlight)}
+.exam-body {padding:clamp(23px,5vh,64px) 22px 40px}
+.exam-question-text {font-weight:680;line-height:1.42;letter-spacing:-.03em;font-size:clamp(22px,2.1vw,30px);overflow-wrap:anywhere}
+.exam-option-text {font-size:16px;letter-spacing:-.012em;overflow-wrap:anywhere}
+#exam-dialog {margin:auto;padding:clamp(21px,4vw,36px);width:min(450px,92vw);border:0;border-radius:23px;background:white;color:var(--night);box-shadow:0 28px 98px #06112942}
+#exam-dialog[open] {animation:enter .22s ease-out}
+#exam-dialog::backdrop {background:#050e2bbc;backdrop-filter:blur(7px)}
+#exam-dialog h2 {font:710 clamp(24px,4vw,31px)/1.22 var(--font-display);letter-spacing:-.045em;margin:19px 0 10px}
+.decision-label {font-size:13px;font-weight:600;background:#eff3ff;color:var(--accent);border-radius:8px;width:fit-content;padding:6px 10px}
+#decision-copy,#decision-error {font:400 15px/1.62 var(--font-body);color:var(--text-mid)}
+#decision-error:not(:empty) {color:#b32844;margin-top:8px}
+.decision-actions {display:flex;gap:9px;margin-top:26px}
+.decision-actions button {flex:1;font-size:14px;padding:14px 6px}
+@media(max-width:700px){
+ .exam-topbar-inner {display:grid;grid-template-columns:40px 1fr auto;gap:9px 12px;padding:12px 15px}
+ #exam-quit {min-height:40px;width:40px}
+ .exam-topbar-title {grid-column:2/4;min-width:0}
+ .exam-topbar-title .name {font-size:15px}
+ .exam-timer {grid-area:2/1/3/3;width:fit-content;font-size:14px;padding:10px}
+ .exam-controls {grid-area:2/3/3/4;gap:6px}
+ .exam-controls .btn {font-size:13px;padding:0 12px;min-height:41px}
+ .exam-body {padding-inline:16px}
+}
+@media(max-width:380px){
+ .exam-topbar-inner {gap:9px 5px;padding-inline:10px}
+ .exam-controls .btn {font-size:12px;padding:0 8px}
+ .decision-actions {flex-direction:column-reverse}
+}

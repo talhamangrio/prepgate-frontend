@@ -21,7 +21,7 @@ body{font-family:var(--font-body);font-optical-sizing:auto}
 .chapter:before{content:'';position:absolute;inset:0;opacity:.5;background-image:radial-gradient(#94acfb 1px,transparent 1px);background-size:39px 39px;mask-image:linear-gradient(90deg,transparent 30%,black);z-index:-1}
 .chapter-content,.sheet{width:min(calc(100% - var(--gutter)*2),var(--width));margin:auto}
 .chapter-content{padding:68px 0 74px;animation:rise .65s var(--ease) backwards}
-.chapter h1{font:580 clamp(46px,5vw,81px)/1.12 var(--font-body);color:white;letter-spacing:-.055em;max-width:70%}
+.chapter h1{font:580 clamp(46px,5vw,81px)/1.12 var(--font-display);color:white;letter-spacing:-.055em;max-width:70%}
 .chapter h1 em{font:italic 440 1em var(--serif);color:var(--starlight);white-space:nowrap;letter-spacing:-.05em}
 .chapter h1 b{display:inline-block;font:inherit}
 .chapter-content p{color:#d2dcfa;font-size:17px;margin-top:14px;max-width:62%}
@@ -31,7 +31,7 @@ body{font-family:var(--font-body);font-optical-sizing:auto}
 @keyframes drift{50%{transform:translateY(-7px)}}
 @keyframes orbit{to{transform:rotate(360deg)}}
 .sheet{padding:44px 0 80px}
-.sheet h2{font:650 clamp(25px,2.3vw,34px)/1.18 var(--font-body);letter-spacing:-.045em;overflow-wrap:anywhere}
+.sheet h2{font:650 clamp(25px,2.3vw,34px)/1.18 var(--font-display);letter-spacing:-.045em;overflow-wrap:anywhere}
 .sheet p{font-size:16px;line-height:1.68;color:var(--text-light);margin-top:12px;overflow-wrap:anywhere}
 .sheet .btn{font-size:15px;border-radius:12px;padding:14px 21px}
 .sheet .btn:hover{text-decoration:none}
