@@ -15,6 +15,7 @@ import {headerEffects, keyEffects, subjectIcon} from './interaction';
 import {report} from './report';
 import {horizon} from './horizon';
 import './grove.css';
+import './entry.css';
 
 // ==========================================
 // CONFIG
@@ -502,21 +503,26 @@ async function loadTestDetail() {
     }
   } catch {}
 
-  // Organiser banner — only rendered if showOrganiser is true. Appears
-  // above the title so it's the first thing the student sees.
-  const organiserBanner = showOrganiser ? renderOrganiserBanner(org) : '';
-
+  if(t!==currentTest)return;
+  const metric=(label:string,value:string,icon:string)=>`
+    <div class="detail-key"><div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
+      <strong>${value}</strong><span>${label}</span>
+    </div></div>`;
   c.innerHTML = `
-    ${organiserBanner}
-    <span class="test-subject">${escapeHtml(tt.subject)}</span>
-    <h1 class="page-title mt-8" style="margin-top:12px;">${escapeHtml(tt.name)}</h1>
-    <div class="status-badge ${status === 'live' ? 'live' : 'coming-soon'}" style="margin:8px 0;">
-      <span class="dot"></span>${status === 'live' ? 'Live' : 'Coming Soon'}
-    </div>
-    <div class="stats-row mt-16">
-      <div class="stat-card"><div class="stat-label">Duration</div><div class="stat-value">${formatDuration(tt.durationSec)}</div></div>
-      <div class="stat-card"><div class="stat-label">Questions</div><div class="stat-value">${tt.totalQuestions || 0}</div></div>
-    </div>
+    <button class="library-back" data-nav="tests">← Test library</button>
+    <div class="entry-grid">
+    <section class="brief">
+      <div class="brief-line"><span>${escapeHtml(tt.subject)}</span><span class="availability">${status==='live'?'Live':'Coming soon'}</span></div>
+      <h1 class="page-title">${escapeHtml(tt.name)}</h1>
+      ${showOrganiser ? renderOrganiserBanner(org) : ''}
+      <div class="detail-keys">
+        ${metric('Duration',formatDuration(tt.durationSec),'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>')}
+        ${metric('Questions',String(tt.totalQuestions||0),'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/>')}
+        ${metric('Entry fee',tt.price?'Rs '+tt.price:'Free','<path d="M3 9V5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6ZM14 5v3m0 3v2m0 3v3"/>')}
+      </div>
+    </section>
+    <section class="entry-panel">
     ${status === 'coming_soon' ? `
       <div class="test-countdown mt-16">
         <span class="countdown-label">Starts in</span>
@@ -526,16 +532,25 @@ async function loadTestDetail() {
       <p class="text-mut mt-16">This test isn't live yet. Check back soon!</p>
     ` : ''}
     ${status === 'live' ? `
-      <div class="row mt-24">
+      <div class="entry-actions">
         <button class="btn btn-gold btn-lg" id="start-test-btn">Start Test →</button>
         ${showRanking
           ? '<button class="btn btn-ghost" id="view-ranking-btn">View Ranking</button>'
-          : '<span class="text-mut text-sm" style="align-self:center;">Ranking is hidden for this test.</span>'}
+          : '<span class="text-mut text-sm" style="align-self:center;">Rankings are private for this test.</span>'}
       </div>
     ` : ''}
     ${resumeBlock}
+    </section></div>
   `;
 
+  c.querySelectorAll('.detail-key').forEach(tile=>{
+    tile.addEventListener('pointerdown',()=>{
+      if(!motionOff)tile.firstElementChild!.animate([
+        {transform:'translateY(3px)'},{transform:'translateY(-13px) rotate(-4deg) scale(1.06)',offset:.42},
+        {transform:'translateY(-7px) rotate(-2deg)'}
+      ],{duration:540,easing:'ease-out'});
+    });
+  });
   if(status==='live')await accessPanel(tt);
   if(t!==currentTest)return;
   // Start Test → if organiser.show is on, surface the acknowledgement
@@ -1861,8 +1876,16 @@ async function accessPanel(t:any){
   start.parentElement!.before(panel);
   if(!t.price){
     if(!currentUser){
-      panel.innerHTML='<label>Guest display name<input id="guest-name" class="form-input" maxlength="60" placeholder="Name shown in rankings"></label><p>Guest access lasts seven days on this browser. Sign in for permanent history.</p>';
+      panel.innerHTML=`<h2>Join as a <em>guest.</em></h2>
+      <p>Use this browser to access your results for seven days.</p>
+      <label for="guest-name">Display name</label>
+      <input id="guest-name" class="form-input" autocomplete="name" maxlength="60" placeholder="Enter your name">
+      <button class="entry-signin" data-nav="login">Sign in to keep your history ↗</button>`;
       start.textContent='Start as guest →';
+      $('guest-name')!.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)start.click()};
+    }else{
+      panel.innerHTML=`<h2>${$('resume-btn')?'Continue your test':'Ready to start?'}</h2><p>The timer starts when you open the questions. Your answers save automatically.</p>`;
+      start.hidden=!!$('resume-btn');
     }
     return;
   }
@@ -1886,9 +1909,9 @@ async function accessPanel(t:any){
   $('resume-btn')?.parentElement?.remove();
   const msg=encodeURIComponent('I would like to buy one key for '+t.name+' ('+t._id.slice(-10).toUpperCase()+') for Rs '+t.price+'. How can I pay?');
   panel.innerHTML=`<h2>Rs ${t.price} · Three attempts</h2>
-  <p>Register or sign in first. Give the organiser your PrepGate email on WhatsApp. Only that account can use your key.</p>
+  <p>${signed?'Enter your code below or send your registered email to the organiser on WhatsApp.':'Sign in with the email you gave the organiser. Only that account can use your code.'}</p>
   <a class="btn btn-primary" href="https://wa.me/${encodeURIComponent(t.whatsapp)}?text=${msg}" target="_blank" rel="noopener noreferrer">Buy on WhatsApp <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
-  ${signed?'<form id="claim"><input aria-label="Access key" class="form-input" required placeholder="Paste access key"><button class="btn btn-primary">Unlock test</button></form><p role="alert" id="key-error"></p>':'<button class="btn btn-ghost" data-nav="login">Sign in to redeem a key</button>'}`;
+  ${signed?'<form id="claim"><input aria-label="Access key" class="form-input" required autocomplete="one-time-code" placeholder="Enter access code"><button class="btn btn-primary">Unlock test</button></form><p role="alert" id="key-error"></p>':'<button class="btn btn-ghost" data-nav="login">Sign in to redeem a key</button>'}`;
   $('claim')?.addEventListener('submit',async e=>{
     e.preventDefault();
     try{await api(path+'/redeem',{method:'POST',body:JSON.stringify({code:$('claim')!.querySelector('input')!.value})});loadTestDetail()}
@@ -1897,6 +1920,10 @@ async function accessPanel(t:any){
 }
 function wireEvents() {
   illustrations();setupChapters();headerEffects();
+  const phone=matchMedia('(max-width:740px)');
+  const gate=document.querySelector('.scene')!;
+  const alignGate=()=>gate.setAttribute('viewBox',phone.matches?'9 0 640 440':'0 0 640 440');
+  alignGate();phone.addEventListener('change',alignGate);
   horizon($<HTMLCanvasElement>('auth-sky')!);
   $('review-flag')!.onclick=()=>{
     if(flagged.has(currentQuestionIndex))flagged.delete(currentQuestionIndex);else flagged.add(currentQuestionIndex);

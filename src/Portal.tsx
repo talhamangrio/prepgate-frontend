@@ -55,7 +55,7 @@ export function Keys({api,select}:Props){
     const visible=data.filter(p=>!['revoked','expired'].includes(status(p)));
     list(visible);
     const valid=new Set(visible.map(p=>p.buyer?.email?.toLowerCase()+','+p.suffix));
-    save(batch=>batch.filter(line=>valid.has(line.split(',')[0].toLowerCase()+','+line.slice(-4))));
+    save(batch=>batch.filter(line=>valid.has(line.split(',')[0].toLowerCase()+','+line.slice(line.split(',')[1].length===6?-2:-4))));
   }
   useEffect(()=>{list([]);save([]);search('');warn('')},[id]);
   useEffect(()=>{
@@ -88,6 +88,12 @@ export function Keys({api,select}:Props){
       else document.querySelector<HTMLFormElement>('#keys .issue')?.reset();
     }catch(e){warn(e.message)}finally{lock(false)}
   }
+  const [copied,mark]=useState('');
+  useEffect(()=>{if(!codes.length)mark('')},[codes.length]);
+  async function copyTicket(message:string){
+    try{await navigator.clipboard.writeText(message);mark(message)}
+    catch{warn('Select the email and code to copy them manually.')}
+  }
   const redeemed=rows.filter(p=>['active','used'].includes(p.state));
   return <section className="work">
   {error&&<p role="alert">{error}</p>}
@@ -99,9 +105,17 @@ export function Keys({api,select}:Props){
   <label>Registered buyer emails<textarea className="form-input" name="emails" required placeholder="One email per line, up to 500"/></label>
   <label>Days to claim<input className="form-input" name="days" type="number" required min="1" max="365" defaultValue="30"/></label>
   <button className="btn btn-primary" disabled={busy||!!codes.length}>Generate keys</button></form>
-  {!!codes.length&&<div className="batch"><strong>Save now. Full keys appear only once.</strong><textarea readOnly value={codes.join('\n')} onFocus={e=>e.target.select()}/>
+  {!!codes.length&&<div className="batch"><strong>Save now. Full keys appear only once.</strong>
+    <div className="tickets">{codes.map(line=>{
+      const [email,code]=line.split(',');
+      const message=email+'\nCode: '+code;
+      return <div className="ticket" key={line}>
+        <div>{email}<br/><strong>Code: {code}</strong></div>
+        <button className="btn btn-ghost" onClick={()=>copyTicket(message)}>{copied===message?'Copied ✓':'Copy'}</button>
+      </div>
+    })}</div>
   <Button variant="primary" label="Download CSV" onClick={()=>download(['Email,Key',...codes.map(line=>line.replace(/^[=+@-]/,"' $&"))])}/> <button className="btn btn-ghost" onClick={()=>save([])}>Done</button></div>}
-  <input className="form-input" aria-label="Filter keys" placeholder="Search by last four characters, name or status" value={filter} onChange={e=>search(e.target.value)}/>
+  <input className="form-input" aria-label="Filter keys" placeholder="Search by email, name, key ending or status" value={filter} onChange={e=>search(e.target.value)}/>
   {rows.filter(p=>[p.suffix,p.buyer?.email,status(p),p.student?.name].join(' ').toLowerCase().includes(filter.toLowerCase())).map(p=><div key={p._id} className="record"><div><strong>•••• {p.suffix}</strong><small>{p.buyer?.email}</small><small>{p.student?.name||'Claim by '+new Date(p.expiresAt).toLocaleDateString()}</small></div><span>{status(p)} {p.student&&<small>{p.completed}/3 attempts completed</small>}{p.history?.map((r,i)=><small key={i}>#{i+1} · {r.expired?'Expired':r.correctCount+'/'+r.totalQuestions}</small>)}</span>
   {['unused','active'].includes(status(p))&&<button className="btn btn-ghost" disabled={busy} onClick={()=>confirm('Revoke this key and stop access?')&&change('/'+p._id)}>Revoke</button>}</div>)}</>}
   </section>
