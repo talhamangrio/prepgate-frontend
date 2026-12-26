@@ -119,6 +119,11 @@ function setToken(t: string | null) {
 
 function setUser(u: any) {
   currentUser = u;
+  if (!u) {
+    const search = $<HTMLInputElement>('user-query');
+    if (search) { search.value = ''; search.oninput = null; }
+    for (const id of ['admin-users-tbody','admin-users-cards','user-count']) $(id)?.replaceChildren();
+  }
   if (u) localStorage.setItem('pg_user', JSON.stringify(u));
   else localStorage.removeItem('pg_user');
 }
@@ -1516,19 +1521,14 @@ async function downloadRankingsCsv() {
 
 async function loadAdminUsers() {
   try {
+    const actor = currentUser;
+    const search = $<HTMLInputElement>('user-query')!;
+    const count = $('user-count')!;
+    const tbody = $<HTMLTableSectionElement>('admin-users-tbody')!;
+    const cardsEl = $('admin-users-cards')!;
     const users = await api('/api/admin/users');
-    const tbody = $('admin-users-tbody');
-    const cardsEl = $('admin-users-cards');
-
-    const empty = '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-light);">No users yet.</td></tr>';
-    const emptyCard = '<p style="text-align:center; padding:24px; color:var(--text-light);">No users yet.</p>';
-
-    if (!users.length) {
-      if (tbody) tbody.innerHTML = empty;
-      if (cardsEl) cardsEl.innerHTML = emptyCard;
-      return;
-    }
-
+    if (currentUser !== actor) return;
+    const searchable = users.map((u:any) => [u.name, u.email].join(' ').toLowerCase());
     if (tbody) {
       tbody.innerHTML = users.map((u:any) => `
         <tr>
@@ -1563,6 +1563,23 @@ async function loadAdminUsers() {
         </div>
       `).join('');
     }
+
+    const rows = Array.from(tbody.rows);
+    const cards = Array.from(cardsEl.children) as HTMLElement[];
+    function filterUsers() {
+      const terms = search.value.toLowerCase().trim().split(/\s+/);
+      let shown = 0;
+      searchable.forEach((value:string, i:number) => {
+        const match = terms.every(term => value.includes(term));
+        rows[i].hidden = cards[i].hidden = !match;
+        if (match) shown++;
+      });
+      count.textContent = !users.length ? 'No users yet' : !shown ? 'No matching users' :
+        shown === users.length ? shown + (shown === 1 ? ' user' : ' users') : shown + ' of ' + users.length + ' users';
+      tbody.closest<HTMLElement>('.card')!.hidden = !shown;
+    }
+    search.oninput = filterUsers;
+    filterUsers();
 
     // Wire up both desktop + mobile delete buttons
     [tbody, cardsEl].forEach(scope => {
