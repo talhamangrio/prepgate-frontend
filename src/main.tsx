@@ -237,7 +237,7 @@ function navigateTo(target: string) {
       showView('view-7'); loadProfile();
       break;
     case 'developers':
-      showView('view-10'); loadDevelopers();
+      showView('view-10');
       break;
     case 'contact':
       showView('view-11'); resetContactForm();
@@ -1914,14 +1914,6 @@ async function loadAdminModerators() {
     if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--red);">${escapeHtml(err.message)}</td></tr>`;
     if (cardsEl) cardsEl.innerHTML = `<p style="text-align:center; padding:24px; color:var(--red);">${escapeHtml(err.message)}</p>`;
   }
-}
-
-// ==========================================
-// DEVELOPERS VIEW (Developed by Hack Eye)
-// ==========================================
-function loadDevelopers() {
-  const yearEl = $('developers-year');
-  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 }
 
 // ==========================================

@@ -37,7 +37,7 @@ body{font-family:var(--font-body);font-optical-sizing:auto}
 .sheet .btn:hover{text-decoration:none}
 .sheet :is(article,section,aside,.contact-panel,.quiet){animation:rise .6s .1s var(--ease) backwards}
 #announcements-list{display:grid;gap:16px}
-.notice,.maker-contact,.maker-about,.contact-panel{background:white;border:1px solid var(--stroke);border-radius:22px;padding:clamp(24px,3vw,42px)}
+.notice,.contact-panel{background:white;border:1px solid var(--stroke);border-radius:22px;padding:clamp(24px,3vw,42px)}
 .notice{display:grid;grid-template-columns:24% 1fr;gap:22px;transition:transform .35s var(--ease),border-color .35s}
 .notice:hover{transform:translateY(-3px);border-color:#a6bbf1}
 .notice time{color:var(--accent);font-weight:600;padding-top:5px;font-size:15px}
@@ -50,15 +50,16 @@ body{font-family:var(--font-body);font-optical-sizing:auto}
 .contact-panel :is(input,textarea){font-size:16px;border:1px solid var(--stroke);border-radius:12px;padding:13px 15px;background:var(--cloud)}
 .contact-panel input:focus,.contact-panel textarea:focus{border-color:var(--accent);background:white}
 .contact-panel .grid-2{gap:4px 20px}
-.makers{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:24px;align-items:stretch}
-.maker-emblem img{width:63px;margin-bottom:24px}
-.maker-about ul{display:flex;flex-wrap:wrap;gap:9px;list-style:none;margin:26px 0 0;padding:0}
-.maker-about li{font-size:14px;font-weight:600;padding:8px 15px;border-radius:22px;background:var(--blue-light);color:var(--accent);transition:transform .35s var(--spring)}
-.maker-about li:hover{transform:translateY(-5px)}
-.monogram{display:grid;place-items:center;background:var(--night);color:var(--starlight);font:italic 500 23px var(--serif);height:57px;width:57px;border-radius:50%;margin-bottom:20px}
-.maker-contact p{margin:4px 0 18px}
-.maker-contact .btn{display:flex;margin-top:10px}
-.makers small{color:var(--text-light)}
+.makers{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.maker-link{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border:1px solid var(--stroke);border-radius:22px;background:white;color:var(--night);transition:transform .32s var(--spring),box-shadow .32s ease}
+.maker-link:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);text-decoration:none}
+.portfolio img{width:100%;height:auto;display:block}
+.maker-link>span{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;font:700 18px var(--font-display);letter-spacing:-.03em}
+.maker-link>span span{font-size:23px;transition:transform .3s var(--spring)}
+.maker-link:hover>span span{transform:translate(3px,-3px)}
+.whatsapp{background:#e2f9ed;color:#064836;border-color:#c5ead9}
+.whatsapp svg{margin:26px}
+.whatsapp strong{padding:10px 24px;font:660 clamp(22px,2.4vw,36px) var(--font-display);letter-spacing:-.04em}
 @media(max-width:1020px){
  #site-header .site-links{gap:16px;font-size:14px}
  #site-header .topnav-inner{width:94%}
