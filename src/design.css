@@ -1,7 +1,7 @@
 :root {
-  --font-display:'Manrope Variable',sans-serif;
+  --font-display:'DM Sans Variable',sans-serif;
   --font-body:var(--font-display);
-  --serif:'Newsreader Variable',Georgia,serif;
+  --serif:'Fraunces Variable',Georgia,serif;
   --ink:#142944;--accent:#1746b6;--deep:#10264c;--paper:#fff;
   --blue-deep:var(--deep);--blue-darkest:var(--ink);--text-darkest:var(--ink);
   --text-mid:#43546a;--text-light:#52657e;--blue-mid:var(--accent);--blue-bright:var(--accent);
@@ -87,7 +87,7 @@ h1,h2,h3,.brand-name,.stat-value{letter-spacing:-.04em;overflow-wrap:break-word;
  #join button,#claim button{padding:14px 12px;font-size:13px}
  .work .page-header{flex-wrap:wrap;gap:10px}.access{padding:14px}.access .btn{margin-right:0}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
 .perm-badge{width:auto;padding:3px 7px;font-size:12px}
 .mini-status.hidden{display:inline-flex!important}
 #academy-filter{max-width:320px}

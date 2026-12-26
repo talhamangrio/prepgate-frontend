@@ -1,5 +1,4 @@
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const mouse=matchMedia('(hover:hover) and (pointer:fine)');
+import {motionOff} from './shell';
 const ease='cubic-bezier(.16,1,.3,1)';
 
 function roll(el:HTMLElement) {
@@ -24,13 +23,13 @@ export function headerEffects(){
   document.querySelectorAll<HTMLElement>('.site-links > *, .topnav .nav-btn,#join button').forEach(el=>{
     roll(el);
     el.addEventListener('pointermove',ev=>{
-      if(!mouse.matches||reduce.matches||ev.pointerType!=='mouse')return;
+      if(motionOff||ev.pointerType!=='mouse')return;
       const r=el.getBoundingClientRect();
       el.style.translate=`${(ev.clientX-r.left-r.width/2)*.14}px ${(ev.clientY-r.top-r.height/2)*.2}px`;
     });
     el.addEventListener('pointerleave',()=>el.style.removeProperty('translate'));
   });
-  document.querySelectorAll<HTMLElement>('.catalogue h1>*').forEach(line=>{
+  document.querySelectorAll<HTMLElement>('.catalogue h1>*, .chapter h1 em').forEach(line=>{
     const words=line.textContent!;
     line.setAttribute('aria-label',words);
     line.textContent='';
@@ -38,7 +37,7 @@ export function headerEffects(){
       const part=document.createElement('b');
       part.textContent=word;
       part.addEventListener('pointerenter',ev=>{
-        if(reduce.matches||ev.pointerType!=='mouse')return;
+        if(motionOff||ev.pointerType!=='mouse')return;
         part.getAnimations().forEach(a=>a.cancel());
         part.animate([{transform:'translateY(0)'},{transform:'translateY(-.075em) skew(-4deg)',offset:.4},{transform:'translateY(0)'}],{duration:570,easing:'ease-in-out'});
       });
@@ -66,15 +65,15 @@ export function keyEffects(root:HTMLElement){
   const clear=()=>keys.forEach(key=>key.style.removeProperty('--lift'));
   keys.forEach((key,i)=>{
     function lift(){
-      if(reduce.matches)return;
+      if(motionOff)return;
       keys.forEach((k,j)=>k.style.setProperty('--lift',String([1,.42,.13][Math.abs(i-j)]||0)));
     }
-    key.onpointerenter=e=>{if(mouse.matches&&e.pointerType==='mouse')lift()};
+    key.onpointerenter=e=>{if(e.pointerType==='mouse')lift()};
     key.onpointerleave=clear;
     key.onfocus=()=>{if(key.matches(':focus-visible'))lift()};
     key.onblur=clear;
     key.addEventListener('click',()=>{
-      if(reduce.matches)return;
+      if(motionOff)return;
       keys.forEach((k,j)=>{
         const dist=Math.abs(i-j);
         if(dist>5)return;

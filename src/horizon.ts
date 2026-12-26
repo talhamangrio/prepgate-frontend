@@ -1,10 +1,11 @@
+import {motionOff} from './shell';
 // A procedural night sky. Static detail is cached, with only the light,
 // wave crests and a handful of stars redrawn while the scene is visible.
 export function horizon(canvas:HTMLCanvasElement) {
   const host=canvas.parentElement!;
   const ctx=canvas.getContext('2d')!;
   const sky=document.createElement('canvas'),s=sky.getContext('2d')!;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+
   let w=0,h=0,x=0,y=0,unit=1,visible=false,raf=0,prev=0,dx=0,dy=0,tx=0,ty=0;
   let seed=1;
   function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -19,8 +20,8 @@ export function horizon(canvas:HTMLCanvasElement) {
     canvas.width=sky.width=Math.ceil(w*d);canvas.height=sky.height=Math.ceil(h*d);
     s.scale(d,d);ctx.scale(d,d);
     const mobile=w<740||h>w;
-    unit=mobile?Math.min(.72,w/585):Math.min(h/560,w/1160);
-    x=mobile?w*.50:w*.748;y=mobile?h-68*unit:h*.753;
+    unit=mobile?Math.min(.72,w/585):Math.min(h/492,w/1160);
+    x=mobile?w*.50:w*.748;y=mobile?h-68*unit:h*.755;
     seed=932;
     s.fillStyle='#070e29';s.fillRect(0,0,w,h);
     glow(s,x,y,675*unit,'#163fcf');
@@ -119,12 +120,12 @@ export function horizon(canvas:HTMLCanvasElement) {
   }
   function sync(){
     cancelAnimationFrame(raf);
-    if(visible&&!document.hidden&&!reduced.matches)raf=requestAnimationFrame(frame);
+    if(visible&&!document.hidden&&!motionOff)raf=requestAnimationFrame(frame);
     else draw(0)
   }
   host.addEventListener('pointermove',e=>{const r=host.getBoundingClientRect();tx=(e.clientX-r.left)/w*2-1;ty=(e.clientY-r.top)/h*2-1});
   host.addEventListener('pointerleave',()=>{tx=ty=0});
   new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(canvas);
   new ResizeObserver(resize).observe(canvas);
-  reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync)
+  document.addEventListener('visibilitychange',sync)
 }

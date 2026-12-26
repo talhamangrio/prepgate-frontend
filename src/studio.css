@@ -13,9 +13,9 @@
 .night .brand-name,.night .nav-menu-btn,.night .nav-btn,.site-links>*{color:white}
 .night .brand-name{font-size:24px;letter-spacing:-1.3px}.night .brand-mark{width:39px;height:39px}
 .site-links{display:flex;gap:36px;font-size:14px;font-weight:550}
-.site-links>*{position:relative;color:#c5cde5}.site-links>*:first-child,.site-links>*:hover{color:white;text-decoration:none}
+.site-links>*{position:relative;color:#c5cde5}.site-links>[aria-current],.site-links>*:hover{color:white;text-decoration:none}
 .site-links>*:after{content:'';position:absolute;bottom:-10px;height:2px;inset-inline:0;background:var(--starlight);transform:scaleX(0);transition:transform .32s var(--ease)}
-.site-links>*:first-child:after,.site-links>*:hover:after{transform:scaleX(1)}
+.site-links>[aria-current]:after,.site-links>*:hover:after{transform:scaleX(1)}
 .night .topnav-brand:hover{text-decoration:none}
 .night .nav-btn,.night .nav-menu-btn{background:transparent}
 .night .nav-btn{border:1px solid #ffffff55;font-weight:600;background:#ffffff0b;border-radius:30px;padding:11px 21px}
@@ -63,14 +63,12 @@
 .library-row:hover .btn{color:var(--accent)}.library-row:hover .btn span{transform:translate(3px,-3px)}
 @keyframes rise{from{transform:translateY(25px);opacity:0;filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
 @keyframes uncover{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-@media(prefers-reduced-motion:no-preference){
  .catalogue h1 span,.catalogue p:not(:empty),#join,.library-row,.admin-heading,.stat-card,.record,.access{animation:rise .67s var(--ease) backwards}
  .catalogue h1 em{animation:uncover .86s .15s var(--ease) backwards}
  .catalogue p:not(:empty){animation-delay:.24s}#join{animation-delay:.32s}
  :is(.library-row,.stat-card,.record):nth-child(2){animation-delay:.07s}
  :is(.library-row,.stat-card,.record):nth-child(3){animation-delay:.14s}
  :is(.stat-card,.record):nth-child(4){animation-delay:.2s}
-}
 .auth-screen{display:grid;grid-template-columns:1fr 1fr;padding:0;background:white;min-height:100dvh}
 .auth-art{align-self:stretch;width:100%;display:flex;align-items:flex-start;padding:clamp(36px,6vw,106px)}
 .auth-art h2{font:600 clamp(50px,5vw,86px)/1 var(--font-body);letter-spacing:-.07em}

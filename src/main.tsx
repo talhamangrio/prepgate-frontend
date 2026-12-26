@@ -1,11 +1,13 @@
-import '@fontsource-variable/manrope';
-import '@fontsource-variable/newsreader';
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/fraunces';
 import {Keys,Overview,mount,illustrations} from './Portal';
 import './index.css';
 import './design.css';
-import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource-variable/fraunces/wght-italic.css';
 import './studio.css';
 import './report.css';
+import './shell.css';
+import {motionOff,setupChapters} from './shell';
 import {headerEffects, keyEffects, subjectIcon} from './interaction';
 import {report} from './report';
 import {horizon} from './horizon';
@@ -183,6 +185,12 @@ async function api(path: string, opts: RequestInit = {}): Promise<any> {
 let pending:any=null;
 let direct=new URLSearchParams(location.search).get('test');
 function showView(id: string) {
+  $('site-header')!.hidden=['view-0','view-4','view-9'].includes(id);
+  const section=({'view-2':'tests','view-3':'tests','view-5':'tests','view-6':'tests','view-8':'announcements','view-10':'developers','view-11':'contact'} as Record<string,string>)[id];
+  $$('.site-links a').forEach(link=>{
+    if(link.dataset.nav===section)link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
   document.body.classList.toggle('visitor', !currentUser || !!currentUser.guest);
   document.body.classList.toggle('academy', !!currentUser?.isModerator);
   if(id!=='view-9'){mount('keys',null);mount('overview',null)}
@@ -201,6 +209,9 @@ function navigateTo(target: string) {
   if(target==='login'||(!currentUser && ['profile','dashboard'].includes(target))){
     pending=$('view-3')?.classList.contains('visible')?currentTest:null;
     setAuthMode('login');showView('view-0');return;
+  }
+  if(target==='tests'&&$('view-2')?.classList.contains('visible')){
+    $('library')?.scrollIntoView({behavior:motionOff?'auto':'smooth'});return;
   }
   switch (target) {
     case 'dashboard':
@@ -770,7 +781,7 @@ function refreshMap(){
 function renderQuestion() {
   if (!questions.length) return;
   refreshMap();
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if(!motionOff)
     $('exam-options')!.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'});
   const q = questions[currentQuestionIndex];
   const qNum = $('exam-q-num');
@@ -933,7 +944,7 @@ function renderResult() {
   const answered=questions.filter(q=>userAnswers[q._id]).length;
   el.innerHTML=report(r,answered,ranking,escapeHtml,formatDuration);
   const number=$('score-number')!;
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(!motionOff){
     const start=performance.now();
     function count(now:number){
       const progress=Math.min(1,Math.max(0,(now-start)/910));
@@ -1073,21 +1084,19 @@ async function loadProfile() {
 // ==========================================
 async function loadAnnouncements() {
   const list = $('announcements-list');
-  if (list) list.innerHTML = '<div class="empty-state"><div class="emoji">⏳</div></div>';
+  if (list) list.innerHTML = '<div class="notice">Loading announcements…</div>';
   try {
     const anns = await api('/api/exam/announcements');
     if (list) {
       if (!anns.length) {
-        list.innerHTML = '<div class="empty-state"><div class="emoji">📭</div><h3>No announcements</h3></div>';
+        list.innerHTML = '<div class="notice quiet"><h2>No announcements yet</h2><p>New test dates and updates will appear here.</p><button class="btn btn-primary" data-nav="tests">Browse tests →</button></div>';
       } else {
         list.innerHTML = anns.map((a:any) => `
-          <div class="card">
-            <div class="row between">
-              <h3>${escapeHtml(a.emoji || '📢')} ${escapeHtml(a.title)}</h3>
-              <span class="text-mut text-sm">${formatDateTime(a.createdAt)}</span>
-            </div>
-            <p class="text-mut mt-8">${escapeHtml(a.description || '')}</p>
-          </div>
+          <article class="notice">
+            <time>${escapeHtml(formatDateTime(a.createdAt))}</time>
+            <div><h2>${escapeHtml(a.title)}</h2>
+            <p>${escapeHtml(a.description || '')}</p></div>
+          </article>
         `).join('');
       }
     }
@@ -1888,7 +1897,7 @@ function resetContactForm() {
   const alertEl = $('contact-alert');
   if (alertEl) { alertEl.classList.add('hidden'); alertEl.textContent = ''; }
   const submit = $('contact-submit') as HTMLButtonElement | null;
-  if (submit) { submit.disabled = false; submit.textContent = '✉ Send Message'; }
+  if (submit) { submit.disabled = false; submit.textContent = 'Send message →'; }
 }
 
 async function handleContactSubmit(e: Event) {
@@ -1925,7 +1934,7 @@ async function handleContactSubmit(e: Event) {
   } catch (err:any) {
     if (alertEl) { alertEl.textContent = err.message || 'Something went wrong. Please try again.'; alertEl.className = 'alert alert-error'; }
   } finally {
-    if (submit) { submit.disabled = false; submit.textContent = '✉ Send Message'; }
+    if (submit) { submit.disabled = false; submit.textContent = 'Send message →'; }
   }
 }
 
@@ -1973,7 +1982,7 @@ async function accessPanel(t:any){
   });
 }
 function wireEvents() {
-  illustrations();headerEffects();
+  illustrations();setupChapters();headerEffects();
   horizon($<HTMLCanvasElement>('horizon')!);
   horizon($<HTMLCanvasElement>('auth-sky')!);
   $('review-flag')!.onclick=()=>{
@@ -1998,7 +2007,9 @@ function wireEvents() {
       e.preventDefault();
       // Close any open nav menu after a nav click
       closeAllNavMenus();
-      navigateTo(target.dataset.nav!);
+      if (target.classList.contains('topnav-brand') && $('view-2')?.classList.contains('visible')) {
+        window.scrollTo({ top: 0, behavior: motionOff ? 'auto' : 'smooth' });
+      } else navigateTo(target.dataset.nav!);
       return;
     }
 

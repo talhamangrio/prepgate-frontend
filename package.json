@@ -13,8 +13,8 @@
   "dependencies": {
     "@astryxdesign/core": "^0.7.36",
     "@astryxdesign/theme-neutral": "^0.7.36",
-    "@fontsource-variable/manrope": "^6.0.0",
-    "@fontsource-variable/newsreader": "^6.0.0",
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/fraunces": "^6.0.0",
     "@google/genai": "^1.29.0",
     "@lucasmarkes/hairline": "^0.5.1",
     "@tailwindcss/vite": "^4.1.14",

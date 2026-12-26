@@ -10,14 +10,10 @@
 #subject-pills .pill>span{display:flex;align-items:center;gap:8px;padding:10px 17px;border-radius:14px;background:white;border:1px solid var(--stroke);box-shadow:0 3px 0 var(--stroke);transition:transform .39s var(--spring),background-color .24s,color .24s,box-shadow .3s}
 #subject-pills .active>span{background:var(--ink);border-color:var(--ink);box-shadow:0 3px 0 #495375}
 #subject-pills .pill:not(.active):is(:hover,:focus-visible)>span{color:var(--accent);border-color:var(--mist)}
-@media(prefers-reduced-motion:no-preference){
  :is(a,button):focus-visible .roll-label i{transform:translateY(-100%)}
  #subject-pills .pill>span{transform:translateY(calc(-6px * var(--lift,0))) scale(calc(1 + .055 * var(--lift,0)))}
  #subject-pills .pill:active>span{transform:translateY(2px);transition-duration:.08s}
-}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
  :is(a,button):hover .roll-label i{transform:translateY(-100%)}
-}
 #view-5 .container{max-width:1072px}
 #view-5 .topnav .brand-tag{display:none}
 .report{padding:clamp(4px,2vw,28px) 0}
@@ -56,13 +52,11 @@
 .report-links .btn{padding:14px 22px}
 @keyframes summit-trail{from{stroke-dashoffset:1}}
 @keyframes grow-bar{from{transform:scaleX(0)}}
-@media(prefers-reduced-motion:no-preference){
  .trail{stroke-dasharray:1;animation:summit-trail 1.2s ease-out backwards}
  .pennant{transform-origin:389px 134px;animation:grow-bar .5s .92s var(--spring) backwards}
  .distribution{animation:grow-bar .9s .12s var(--ease) backwards}
  .report-heading,.report-grid>*,.report-base{animation:rise .58s var(--ease) backwards}
  .report-grid .breakdown{animation-delay:.11s}.report-base{animation-delay:.21s}
-}
 @media(max-width:900px){
  .report-grid{grid-template-columns:minmax(0,1fr)}
  .score-art{min-height:290px}.summit{width:100%;height:100%}
