@@ -9,6 +9,7 @@ import './studio.css';
 import './report.css';
 import './shell.css';
 import './exam.css';
+import './appearance';
 import {motionOff,setupChapters} from './shell';
 import {headerEffects, keyEffects, subjectIcon} from './interaction';
 import {report} from './report';
@@ -1190,7 +1191,7 @@ async function loadAdminTests() {
           const theme=testTheme(t);
           return `
             <div class="test-tile art-${theme}">
-              <div class="cover">${motif(theme)}
+              <div class="cover">
                 <small>${escapeHtml(t.subject||'General')}</small>
                 <h3>${escapeHtml(t.name)}</h3>
               </div>

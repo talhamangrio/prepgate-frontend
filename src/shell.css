@@ -115,9 +115,9 @@ body{font-family:var(--font-body);font-optical-sizing:auto}
 #admin-tests-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px;margin-bottom:28px}
 .test-tile{background:white;border:1px solid var(--stroke);border-radius:23px;padding:10px;display:flex;flex-direction:column;gap:12px;min-width:0;animation:rise .45s var(--ease) backwards;transition:transform .32s,box-shadow .32s}
 .test-tile:hover{transform:translateY(-4px);box-shadow:0 12px 32px #142c6614}
-.test-tile:hover .motif{transform:rotate(-5deg) scale(1.1)}
-.test-tile .cover{min-height:130px;padding:19px}
-.test-tile .cover h3{font-size:23px;color:var(--night)}
+
+.test-tile .cover{min-height:0;padding:16px 18px;background:var(--cloud);border-left:4px solid var(--etch);border-radius:11px}
+.test-tile .cover h3{width:100%;margin-top:7px;font-size:22px;color:var(--ink)}
 .tile-meta,.tile-owner{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:0 9px;font-size:14px;color:var(--ink)}
 .tile-owner{font-size:13px;color:var(--text-light);overflow-wrap:anywhere}
 .test-tile .offline{background:#edf0f6;color:#525c73}

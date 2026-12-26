@@ -37,7 +37,7 @@ export function Overview({api,select}:Props){
   <button className="btn btn-primary mt-16" onClick={()=>select('keys')}>Manage access keys</button></section>
 }
 type Pass={completed:number,history?:{correctCount:number,totalQuestions:number,expired?:boolean}[],result?:{correctCount:number,totalQuestions:number},_id:string,suffix:string,state:string,expiresAt:string,buyer?:{email:string},student?:{name:string},price:number};
-function status(p:Pass){return p.state==='unused'&&Date.parse(p.expiresAt)<Date.now()?'expired':p.state}
+function status(p:Pass){return p.state==='unused'&&Date.parse(p.expiresAt)<=Date.now()?'expired':p.state}
 function download(lines:string[]){
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));
@@ -50,16 +50,42 @@ export function Keys({api,select}:Props){
   useEffect(()=>{api('/api/admin/tests').then((items:Test[])=>{
     const paid=items.filter(t=>t.price);set(paid);choose(paid[0]?._id||'');
   }).catch(e=>warn(e.message))},[]);
-  useEffect(()=>{let active=true;list([]);save([]);search('');
-    if(id)api(path).then(data=>{if(active)list(data)}).catch(e=>warn(e.message));
-    return ()=>{active=false};
-  },[id]);
+  const revision=React.useRef(0);
+  function update(data:Pass[]){
+    const visible=data.filter(p=>!['revoked','expired'].includes(status(p)));
+    list(visible);
+    const valid=new Set(visible.map(p=>p.buyer?.email?.toLowerCase()+','+p.suffix));
+    save(batch=>batch.filter(line=>valid.has(line.split(',')[0].toLowerCase()+','+line.slice(-4))));
+  }
+  useEffect(()=>{list([]);save([]);search('');warn('')},[id]);
+  useEffect(()=>{
+    if(!id||busy)return;
+    const refresh=async()=>{
+      if(document.hidden)return;
+      const token=++revision.current;
+      try{
+        const data=await api(path);
+        if(token===revision.current)update(data);
+      }catch(e){if(token===revision.current)warn(e.message)}
+    };
+    void refresh();
+    const timer=setInterval(refresh,30000);
+    document.addEventListener('visibilitychange',refresh);
+    return ()=>{revision.current++;clearInterval(timer);document.removeEventListener('visibilitychange',refresh)};
+  },[id,busy]);
+  useEffect(()=>{
+    const next=rows.reduce((time,p)=>p.state==='unused'?Math.min(time,Date.parse(p.expiresAt)):time,Infinity);
+    if(!Number.isFinite(next))return;
+    const timer=setTimeout(()=>update(rows),Math.min(2147483647,Math.max(0,next-Date.now())));
+    return ()=>clearTimeout(timer);
+  },[rows]);
   async function change(key:string,body?:object){
-    lock(true);warn('');
+    revision.current++;lock(true);warn('');
     try{
       const data=await api(path+key,{method:key?'DELETE':'POST',body:JSON.stringify(body)});
       if(data.codes)save(data.codes.map((code:string,i:number)=>(body as any).emails[i]+","+code));
-      list(await api(path));
+      if(key)update(rows.filter(p=>'/'+p._id!==key));
+      else document.querySelector<HTMLFormElement>('#keys .issue')?.reset();
     }catch(e){warn(e.message)}finally{lock(false)}
   }
   const redeemed=rows.filter(p=>['active','used'].includes(p.state));
