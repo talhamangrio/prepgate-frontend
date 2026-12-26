@@ -1,9 +1,20 @@
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/newsreader';
+import {Keys,Overview,mount,illustrations} from './Portal';
 import './index.css';
+import './design.css';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import './studio.css';
+import './report.css';
+import {headerEffects, keyEffects, subjectIcon} from './interaction';
+import {report} from './report';
+import {horizon} from './horizon';
+import {motif} from './motif';
 
 // ==========================================
 // CONFIG
 // ==========================================
-const API = 'https://prepgate-backend.vercel.app';
+const API = (import.meta as any).env.VITE_API_URL || 'https://prepgate-backend.vercel.app';
 
 // ==========================================
 // STATE
@@ -17,6 +28,7 @@ let currentQuestionIndex = 0;
 let userAnswers: Record<string, string> = {};
 let examTimer: any = null;
 let remainingTime = 3000;
+let runId:string|undefined;
 let examStartedAt: string | null = null;
 let lastResult: any = null;
 let lastRankingTestId: string | null = null;
@@ -48,10 +60,12 @@ function formatDuration(sec: number | null | undefined): string {
   if (sec === null || sec === undefined) return '—';
   const m = Math.floor(sec / 60);
   const s = sec % 60;
+  if (!s && m>0 && m<60) return m+" min";
+  if (!m) return s+' sec';
   if (m < 60) return `${m}m ${s}s`;
   const h = Math.floor(m / 60);
   const mm = m % 60;
-  return `${h}h ${mm}m`;
+  return mm ? `${h}h ${mm}m` : h+" hr";
 }
 
 function formatDate(d: string | Date | null | undefined): string {
@@ -166,7 +180,12 @@ async function api(path: string, opts: RequestInit = {}): Promise<any> {
 // ==========================================
 // VIEW ROUTER
 // ==========================================
+let pending:any=null;
+let direct=new URLSearchParams(location.search).get('test');
 function showView(id: string) {
+  document.body.classList.toggle('visitor', !currentUser || !!currentUser.guest);
+  document.body.classList.toggle('academy', !!currentUser?.isModerator);
+  if(id!=='view-9'){mount('keys',null);mount('overview',null)}
   $$('.view').forEach(v => {
     v.classList.remove('visible', 'active-flex', 'active-grid');
   });
@@ -179,6 +198,10 @@ function showView(id: string) {
 }
 
 function navigateTo(target: string) {
+  if(target==='login'||(!currentUser && ['profile','dashboard'].includes(target))){
+    pending=$('view-3')?.classList.contains('visible')?currentTest:null;
+    setAuthMode('login');showView('view-0');return;
+  }
   switch (target) {
     case 'dashboard':
       if (currentUser?.isAdmin || currentUser?.isModerator) { showView('view-9'); switchAdminTab('dashboard'); return; }
@@ -200,8 +223,8 @@ function navigateTo(target: string) {
       showView('view-11'); resetContactForm();
       break;
     case 'logout':
-      setToken(null); setUser(null);
-      showView('view-0');
+      setToken(null); setUser(null); pending=null;
+      location.replace(location.pathname);
       break;
   }
 }
@@ -265,6 +288,10 @@ async function handleAuthSubmit(e: Event) {
     });
     setToken(data.token);
     setUser(data.user);
+    ($('auth-form') as HTMLFormElement).reset();
+    if(pending&&!data.user.isModerator&&!data.user.isAdmin){
+      currentTest=pending;pending=null;showView('view-3');loadTestDetail();return;
+    }
     if (data.user?.isAdmin) {
       showView('view-9');
       refreshAdminNavVisibility();
@@ -372,7 +399,7 @@ function renderChart(stats: {label: string, value: string, pct: number}[]) {
       const bars = c.querySelector('.chart-bars');
       if (!bars) return;
       bars.classList.add('animate');
-      bars.querySelectorAll('.chart-bar-fill').forEach((bar, i) => {
+      bars.querySelectorAll<HTMLElement>('.chart-bar-fill').forEach((bar, i) => {
         const target = bar.getAttribute('data-height') || '0';
         setTimeout(() => { bar.style.height = target + '%'; }, i * 120);
       });
@@ -390,6 +417,7 @@ async function loadTestsList() {
   try {
     const tests = await api('/api/exam/tests');
     allTests = tests || [];
+    if(direct){const id=direct;direct=null;history.replaceState(null,'',location.pathname);openCode(id)}
     renderSubjectPills();
     renderTestsGrid();
   } catch (err: any) {
@@ -403,12 +431,16 @@ function renderSubjectPills() {
   const subjects = Array.from(new Set(allTests.map((t: any) => t.subject).filter(Boolean))) as string[];
   const all = ['All', ...subjects];
   pills.innerHTML = all.map(s => `
-    <button class="pill ${s === activeSubjectFilter ? 'active' : ''}" data-subject="${escapeHtml(s)}">${escapeHtml(s)}</button>
+    <button class="pill ${s === activeSubjectFilter ? 'active' : ''}" aria-pressed="${s===activeSubjectFilter}" data-subject="${escapeHtml(s)}"><span>${subjectIcon(s)}${escapeHtml(s)}</span></button>
   `).join('');
+  keyEffects(pills);
   pills.querySelectorAll('button').forEach(b => {
     b.addEventListener('click', () => {
       activeSubjectFilter = (b as HTMLElement).dataset.subject || 'All';
-      renderSubjectPills();
+      pills.querySelectorAll('button').forEach(key=>{
+        key.classList.toggle('active',key===b);
+        key.setAttribute('aria-pressed',String(key===b));
+      });
       renderTestsGrid();
     });
   });
@@ -418,9 +450,10 @@ function renderTestsGrid() {
   const grid = $('tests-grid');
   const empty = $('tests-empty');
   if (!grid) return;
-  const filtered = activeSubjectFilter === 'All'
-    ? allTests
-    : allTests.filter((t: any) => t.subject === activeSubjectFilter);
+  const term=$<HTMLInputElement>('find-test')!.value.toLowerCase();
+  const filtered=allTests.filter(t=>(activeSubjectFilter==='All'||t.subject===activeSubjectFilter)&&
+    [t.name,t.subject,t.organiser?.name].join(' ').toLowerCase().includes(term));
+  $('total')!.textContent=String(filtered.length).padStart(2,'0');
   if (!filtered.length) {
     grid.innerHTML = '';
     empty?.classList.remove('hidden');
@@ -450,44 +483,23 @@ function renderTestsGrid() {
   });
 }
 
-function testCardHtml(t: any): string {
-  const status = t.status || 'live';
-  if (status === 'coming_soon') {
-    return `
-      <div class="test-card status-coming_soon" data-test-card="${escapeHtml(t._id)}">
-        <div class="test-card-header">
-          <span class="test-subject">${escapeHtml(t.subject || 'Test')}</span>
-          <span class="status-badge coming-soon"><span class="dot"></span>Coming Soon</span>
-        </div>
-        <div class="test-name">${escapeHtml(t.name)}</div>
-        <div class="test-meta">
-          <span>⏱ ${formatDuration(t.durationSec)}</span>
-          <span>📝 ${t.totalQuestions || 0} Q</span>
-        </div>
-        <div class="test-countdown">
-          <span class="countdown-label">Starts in</span>
-          <span class="countdown-value" data-countdown="${escapeHtml(t.scheduledAt || '')}">${formatCountdown(t.scheduledAt)}</span>
-          <div style="font-size:11px;opacity:0.7;margin-top:2px;">on ${formatDate(t.scheduledAt)}</div>
-        </div>
-      </div>`;
-  }
-  // live
-  return `
-    <div class="test-card status-live" data-test-card="${escapeHtml(t._id)}">
-      <div class="test-card-header">
-        <span class="test-subject">${escapeHtml(t.subject || 'Test')}</span>
-        <span class="status-badge live"><span class="dot"></span>Live</span>
-      </div>
-      <div class="test-name">${escapeHtml(t.name)}</div>
-      <div class="test-meta">
-        <span>⏱ ${formatDuration(t.durationSec)}</span>
-        <span>📝 ${t.totalQuestions || 0} Q</span>
-      </div>
-      <div class="test-actions">
-        <button class="btn btn-gold btn-sm" data-action="start" data-test-id="${escapeHtml(t._id)}">Start Test →</button>
-        <button class="btn btn-ghost btn-sm" data-action="ranking" data-test-id="${escapeHtml(t._id)}">Ranking</button>
-      </div>
-    </div>`;
+function openCode(value:string){
+  const code=value.trim().toLowerCase();
+  const matches=allTests.filter(t=>t._id===code||t._id.slice(-10)===code);
+  $('join-error')!.textContent=matches.length===1?'':'Check the code or ask for a direct link.';
+  if(matches.length===1){currentTest=matches[0];showView('view-3');loadTestDetail()}
+}
+function testCardHtml(t:any){
+  const soon=t.status==='coming_soon';
+  const theme=/biolog|medical|mdcat/i.test(t.name+' '+t.subject)?0:/english|language|usat/i.test(t.name+' '+t.subject)?1:/physic|ecat/i.test(t.name+' '+t.subject)?2:parseInt(t._id.slice(-2),16)%4;
+  return `<article class="library-row art-${theme}" data-test-card="${t._id}">
+    <div class="cover">${motif(theme)}
+    <small>${escapeHtml(t.organiser?.show?t.organiser.name:t.subject)}</small>
+    <h3>${escapeHtml(t.name)}</h3></div>
+    <div class="facts"><span>${t.totalQuestions} ${t.totalQuestions===1?'question':'questions'}</span><span>${formatDuration(t.durationSec)}</span>
+    ${soon?'<div data-countdown="'+escapeHtml(t.scheduledAt||'')+'">'+formatCountdown(t.scheduledAt)+'</div>':'<span class="live-now">Live</span>'}</div>
+    <footer><strong>${t.price?'Rs '+t.price:'Free'}</strong>
+    <button class="btn" data-action="start" data-test-id="${t._id}">View test <span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M3 13 13 3M3 3h10v10"/></svg></span></button></footer></article>`
 }
 
 // Live countdown ticker (updates every second)
@@ -513,7 +525,7 @@ async function loadTestDetail() {
   const c = $('test-detail-card');
   if (!c) return;
   const t = currentTest;
-  const status = t.status || 'live';
+  c.textContent='Loading test…';
   // Reset the per-session popup guard whenever we (re)load this test's
   // detail page — so a student returning to this page later sees the
   // popup again, but a quick retry of "Start Test" after Cancel doesn't.
@@ -528,18 +540,20 @@ async function loadTestDetail() {
     }
   } catch {}
 
+  if(t!==currentTest)return;
   const tt = currentTest;
+  const status=tt.status||'live';
   const showRanking = tt.showRanking !== false;
   const org = tt.organiser || {};
   const showOrganiser = org.show === true && !!(org.name && org.name.trim());
 
   let resumeBlock = '';
   try {
-    const session = await api(`/api/exam/session/${tt._id}`);
+    const session = currentUser && (!tt.price || !currentUser.guest) && await api(`/api/exam/session/${tt._id}`);
     if (session) {
       resumeBlock = `
         <div class="alert alert-info mt-16">
-          You have an in-progress session (${session.currentIndex + 1} answered, ${formatDuration(session.remainingTime)} left).
+          You have an unfinished attempt with ${formatDuration(session.remainingTime)} left.
           <button class="btn btn-ghost btn-sm mt-8" id="resume-btn">Resume</button>
           <button class="btn btn-danger btn-sm mt-8" id="restart-btn" style="margin-left:8px;">Start Over</button>
         </div>`;
@@ -580,6 +594,8 @@ async function loadTestDetail() {
     ${resumeBlock}
   `;
 
+  if(status==='live')await accessPanel(tt);
+  if(t!==currentTest)return;
   // Start Test → if organiser.show is on, surface the acknowledgement
   // modal first; only proceed to the exam engine after the student
   // clicks "Okay, Start Test". Otherwise start immediately.
@@ -691,6 +707,12 @@ function openOrganiserModal(org: any, onConfirm: () => void) {
 async function startExam(resume = false) {
   if (!currentTest) return;
   const t = currentTest;
+  if(!currentUser){
+    try{
+      const data=await api('/api/auth/guest',{method:'POST',body:JSON.stringify({name:$<HTMLInputElement>('guest-name')?.value})});
+      setUser(data.user);setToken(data.token);
+    }catch(e){showView('view-3');alert(e.message);return}
+  }
   const nameEl = $('exam-test-name');
   if (nameEl) nameEl.textContent = t.name;
 
@@ -703,13 +725,13 @@ async function startExam(resume = false) {
 
   try {
     const data = await api(`/api/exam/tests/${t._id}/questions`);
-    questions = data.questions || [];
+    questions = data.questions || [];flagged.clear();runId=data.runId;
     userAnswers = {};
     currentQuestionIndex = 0;
     remainingTime = t.durationSec || 3000;
     examStartedAt = new Date().toISOString();
 
-    if (resume) {
+    if (resume || t.price) {
       try {
         const s = await api(`/api/exam/session/${t._id}`);
         if (s) {
@@ -721,6 +743,7 @@ async function startExam(resume = false) {
       } catch {}
     }
 
+    if(data.seconds!==undefined)remainingTime=data.seconds;
     renderQuestion();
     startExamTimer();
     startAutoSave();
@@ -729,13 +752,26 @@ async function startExam(resume = false) {
     // redirected to login — no need for another alert.
     if (err.status !== 401) {
       alert('Failed to load questions: ' + err.message);
-      showView('view-3');
+      showView('view-3');loadTestDetail();
     }
   }
 }
 
+const flagged=new Set<number>();
+function refreshMap(){
+  const answered=questions.filter(q=>userAnswers[q._id]).length;
+  $('answered')!.textContent=answered+' of '+questions.length+' answered';
+  const flag=$('review-flag')!;
+  flag.textContent=flagged.has(currentQuestionIndex)?'Flagged for review':'Flag for review';
+  flag.setAttribute('aria-pressed',String(flagged.has(currentQuestionIndex)));
+  $('question-map')!.innerHTML=questions.map((q,i)=>
+    `<button data-step="${i}" aria-label="Question ${i+1}${userAnswers[q._id]?', answered':''}${flagged.has(i)?', flagged':''}" aria-current="${i===currentQuestionIndex}" class="${userAnswers[q._id]?'done':''} ${flagged.has(i)?'marked':''}">${i+1}</button>`).join('');
+}
 function renderQuestion() {
   if (!questions.length) return;
+  refreshMap();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    $('exam-options')!.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'});
   const q = questions[currentQuestionIndex];
   const qNum = $('exam-q-num');
   if (qNum) qNum.textContent = `Q ${currentQuestionIndex + 1}`;
@@ -780,9 +816,10 @@ function renderQuestion() {
   opts.querySelectorAll('.exam-option').forEach(b => {
     b.addEventListener('click', () => {
       const L = (b as HTMLElement).dataset.letter!;
-      userAnswers[q._id] = L;
+      userAnswers[q._id] = L;refreshMap();
       opts.querySelectorAll('.exam-option').forEach(o => o.classList.remove('selected'));
       b.classList.add('selected');
+      if(currentTest?.price)saveSession();
     });
   });
 }
@@ -790,8 +827,9 @@ function renderQuestion() {
 function startExamTimer() {
   if (examTimer) clearInterval(examTimer);
   updateTimerDisplay();
+  const deadline=Date.now()+remainingTime*1000;
   examTimer = setInterval(() => {
-    remainingTime = Math.max(0, remainingTime - 1);
+    remainingTime = Math.max(0, Math.ceil((deadline-Date.now())/1000));
     updateTimerDisplay();
     if (remainingTime <= 0) {
       clearInterval(examTimer);
@@ -825,7 +863,7 @@ async function saveSession() {
     await api('/api/exam/session/save', {
       method: 'POST',
       body: JSON.stringify({
-        testId: currentTest._id,
+        testId: currentTest._id, runId,
         currentIndex: currentQuestionIndex,
         answers: userAnswers,
         remainingTime,
@@ -862,7 +900,7 @@ async function submitExam(auto = false) {
     const result = await api('/api/exam/submit', {
       method: 'POST',
       body: JSON.stringify({
-        testId: currentTest._id,
+        testId: currentTest._id, runId,
         answers: userAnswers,
         startedAt: examStartedAt
       })
@@ -871,6 +909,7 @@ async function submitExam(auto = false) {
     lastRankingTestId = currentTest._id;
     showView('view-5');
     renderResult();
+    $('retry')?.addEventListener('click',()=>{showView('view-3');loadTestDetail()});
     // submitting stays true — we're done, the exam view is gone.
   } catch (err: any) {
     // If 401, api() already handled logout — don't double-alert
@@ -880,7 +919,7 @@ async function submitExam(auto = false) {
     if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '✓ Submit Test'; }
     if (nextBtn) { nextBtn.disabled = false; }
     alert('Submit failed: ' + err.message);
-    showView('view-3');
+    showView('view-3');loadTestDetail();
   }
 }
 
@@ -890,62 +929,27 @@ function renderResult() {
   const r = lastResult;
   const test = r.test || {};
 
-  // "This attempt" vs "your stored best" hint.
-  // - isNewBest === true  → this attempt IS the new best (saved)
-  // - isNewBest === false → this attempt was worse than a previous best;
-  //                         we discarded it; show their stored best side-by-side
-  // - isNewBest === undefined → old backend without the field; no hint
-  let bestHint = '';
-  if (r.isNewBest === false && r.bestCorrectCount !== undefined) {
-    bestHint = `
-      <div class="result-best-hint" style="margin-top:16px; padding:12px 16px; background:rgba(255,209,102,0.12); border:1px solid rgba(255,209,102,0.4); border-radius:8px; font-size:13px; color:var(--blue-deep);">
-        <strong>⭐ Your best score for this test: ${r.bestCorrectCount}/${r.totalQuestions}</strong>
-        ${r.bestTimeTakenSeconds != null ? ` in ${formatDuration(r.bestTimeTakenSeconds)}` : ''}
-        — this attempt (${r.correctCount}/${r.totalQuestions}) was not better, so we kept your previous best on the ranking.
-      </div>`;
-  } else if (r.isNewBest === true && r.bestCorrectCount !== undefined && r.bestCorrectCount === r.correctCount) {
-    bestHint = `
-      <div class="result-best-hint" style="margin-top:16px; padding:12px 16px; background:rgba(76,175,80,0.12); border:1px solid rgba(76,175,80,0.4); border-radius:8px; font-size:13px; color:var(--blue-deep);">
-        <strong>🎉 New personal best!</strong> Your previous attempts (if any) have been replaced by this one.
-      </div>`;
+  const ranking = currentTest?.showRanking !== false;
+  const answered=questions.filter(q=>userAnswers[q._id]).length;
+  el.innerHTML=report(r,answered,ranking,escapeHtml,formatDuration);
+  const number=$('score-number')!;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const start=performance.now();
+    function count(now:number){
+      const progress=Math.min(1,Math.max(0,(now-start)/910));
+      number.textContent=String(Math.round(r.percentage*(1-(1-progress)**3)));
+      if(progress<1&&number.isConnected)requestAnimationFrame(count);
+    }
+    requestAnimationFrame(count);
   }
-
-  // Try to compute rank from /ranking — skip entirely when the admin
-  // has hidden ranking for this test (showRanking === false).
-  const showRanking = !currentTest || currentTest.showRanking !== false;
-  const vr = $('result-view-ranking');
-  if (vr) vr.style.display = showRanking ? '' : 'none';
-  if (showRanking) {
-    api(`/api/exam/tests/${test._id || lastRankingTestId}/ranking`)
-      .then(data => {
-        const me = data.ranking?.find((row:any) => String(row.userId) === String(currentUser?.id));
-        if (me) {
-          const rankEl = $('result-rank');
-          if (rankEl) rankEl.textContent = `#${me.rank}`;
-        }
-      })
-      .catch(() => {});
+  const rank=$('result-rank');
+  if(rank){
+    $('result-view-ranking')!.onclick=()=>{showView('view-6');loadTestRanking()};
+    api(`/api/exam/tests/${test._id||lastRankingTestId}/ranking`).then(data=>{
+      const me=data.ranking?.find((row:any)=>String(row.userId)===String(currentUser?.id));
+      if(me)rank.textContent='#'+me.rank+' of '+data.ranking.length;
+    }).catch(()=>{rank.textContent='Unavailable'});
   }
-
-  el.innerHTML = `
-    <div class="result-score">${r.correctCount}<span class="total"> / ${r.totalQuestions}</span></div>
-    <div class="result-meta">
-      <div class="meta-item">
-        <span class="meta-value">${r.percentage}%</span>
-        <span class="meta-label">Score</span>
-      </div>
-      <div class="meta-item">
-        <span class="meta-value">${formatDuration(r.timeTakenSeconds)}</span>
-        <span class="meta-label">Time Taken</span>
-      </div>
-      <div class="meta-item">
-        <span class="meta-value" id="result-rank">${showRanking ? '—' : '🔒'}</span>
-        <span class="meta-label">${showRanking ? 'Your Rank' : 'Rank Hidden'}</span>
-      </div>
-    </div>
-    <p style="margin-top:20px; opacity:0.85;">${escapeHtml(test.name || 'Test')} • ${escapeHtml(test.subject || '')}</p>
-    ${bestHint}
-  `;
 }
 
 // ==========================================
@@ -1108,7 +1112,8 @@ function canAccessTab(tab: string): boolean {
   if (!currentUser) return false;
   if (currentUser.isAdmin) return true;
   if (currentUser.isModerator) {
-    if (tab === 'moderators') return false; // admin-only
+    if(tab==='keys')return !!currentUser.permissions?.tests;
+    if (tab === 'moderators'||tab==='messages') return false; // admin-only
     if (tab === 'logout') return true;
     return !!(currentUser.permissions && (currentUser.permissions as any)[tab]);
   }
@@ -1118,14 +1123,17 @@ function canAccessTab(tab: string): boolean {
 function firstPermittedTab(perms: any): string {
   if (!perms) return 'dashboard';
   for (const t of ADMIN_TAB_ORDER) {
-    if (perms[t]) return t;
+    if (t!=='messages'&&perms[t]) return t;
   }
-  return 'dashboard'; // fallback (shouldn't happen for valid moderators)
+  return 'unassigned';
 }
 
 // Refreshes the visibility of admin-nav items based on the current user's
 // permissions. Hides tabs the user can't access so they never see them.
 function refreshAdminNavVisibility() {
+  $('staff-greeting')!.textContent=currentUser.isModerator?currentUser.name+' · Academy workspace':'PrepGate · Platform administration';
+  $('staff-title')!.textContent=currentUser.isModerator?currentUser.name+' · Academy workspace':'PrepGate · Platform administration';
+  document.querySelector('.admin-sidebar .brand-tag')!.textContent=currentUser.isModerator?'Academy':'Admin';
   $$('.admin-nav-item').forEach(b => {
     const tab = (b as HTMLElement).dataset.adminTab!;
     if (tab === 'logout') return;
@@ -1144,6 +1152,12 @@ function switchAdminTab(tab: string) {
   // Guard: if the current user can't access this tab (e.g. a moderator
   // clicking a stale URL or a hidden nav item), bounce to their first
   // permitted tab instead.
+  if(tab==='unassigned'){
+    $$('.admin-tab-content').forEach(el=>el.classList.add('hidden'));
+    $('staff-greeting')!.textContent=currentUser.isModerator?currentUser.name+' · Academy workspace':'PrepGate · Platform administration';
+  $('staff-title')!.textContent='No permissions assigned. Contact the platform administrator.';
+    return;
+  }
   if (!canAccessTab(tab)) {
     const fallback = currentUser?.isModerator ? firstPermittedTab(currentUser.permissions) : 'dashboard';
     if (fallback !== tab) { switchAdminTab(fallback); return; }
@@ -1154,6 +1168,8 @@ function switchAdminTab(tab: string) {
   $$('.admin-tab-content').forEach(c => c.classList.add('hidden'));
   const el = $(`admin-tab-${tab}`);
   if (el) el.classList.remove('hidden');
+  mount('keys',tab==='keys'?<Keys api={api} select={switchAdminTab}/>:null);
+  mount('overview',tab==='dashboard'&&canAccessTab('tests')?<Overview api={api} select={switchAdminTab}/>:null);
   if (tab === 'dashboard') loadAdminDashboard();
   if (tab === 'tests') loadAdminTests();
   if (tab === 'users') loadAdminUsers();
@@ -1177,8 +1193,17 @@ async function loadAdminDashboard() {
 
 async function loadAdminTests() {
   try {
-    const tests = await api('/api/admin/tests');
-    adminTests = tests || [];
+    adminTests = await api('/api/admin/tests');
+    const filter=$<HTMLSelectElement>('academy-filter')!;
+    filter.hidden=!currentUser.isAdmin;
+    const value=filter.value;
+    filter.replaceChildren(new Option('All academies',''));
+    const owners=new Map<string,string>();
+    for(const t of adminTests)owners.set(t.owner||'platform',t.academyName||'PrepGate');
+    owners.forEach((name,id)=>filter.add(new Option(name,id)));
+    filter.value=owners.has(value)?value:'';
+    filter.onchange=()=>loadAdminTests();
+    const tests=adminTests.filter(t=>!filter.value||(t.owner||'platform')===filter.value);
     const tbody = $('admin-tests-tbody');
     const cardsEl = $('admin-tests-cards');
     if (!tests.length) {
@@ -1203,7 +1228,7 @@ async function loadAdminTests() {
           : '<span class="indicator-chip off">—</span>';
         return `
           <tr>
-            <td><strong>${escapeHtml(t.name)}</strong><br><span class="text-mut text-sm">${sched}</span></td>
+            <td><strong>${escapeHtml(t.name)}</strong><br>${escapeHtml(t.academyName||'PrepGate')} · ${t._id.slice(-10).toUpperCase()} · ${t.price?'Rs '+t.price:'Free'}<br><span class="text-mut text-sm">${sched}</span></td>
             <td>${visibilityChip}</td>
             <td><span class="mini-status ${statusCls}">${statusLabel}</span></td>
             <td>${rankingChip}</td>
@@ -1237,6 +1262,7 @@ async function loadAdminTests() {
               <div class="admin-card-row">
                 <div>
                   <div class="admin-card-name">${escapeHtml(t.name)}</div>
+                  <div class="admin-card-sub">${escapeHtml(t.academyName||'PrepGate')} · ${t._id.slice(-10).toUpperCase()} · ${t.price?'Rs '+t.price:'Free'}</div>
                   ${sched ? `<div class="admin-card-sub">📅 ${sched}</div>` : ''}
                   <div class="admin-card-sub" style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap;">
                     ${rankingChip} ${organiserChip}
@@ -1281,7 +1307,23 @@ async function loadAdminTests() {
 }
 
 let editingTestId: string | null = null;
+function testFields(t:any={}){
+  $<HTMLInputElement>('tf-price')!.value=t.price||'0';
+  $<HTMLInputElement>('tf-phone')!.value=t.whatsapp||'';
+  $<HTMLInputElement>('tf-subject')!.value=t.subject||'General';
+  $('owner-field')!.hidden=!currentUser.isAdmin;
+  const field=$<HTMLSelectElement>('tf-owner')!;
+  field.innerHTML='<option value="">PrepGate</option>';
+  const save=$<HTMLButtonElement>('admin-test-save')!;
+  save.disabled=!!currentUser.isAdmin;
+  if(currentUser.isAdmin)api('/api/admin/moderators').then(items=>{
+    save.disabled=false;
+    for(const m of items)field.add(new Option(m.name,m._id));
+    field.value=t.owner||'';
+  }).catch(()=>alert('Unable to load academies'));
+}
 function newTestForm() {
+  testFields();
   editingTestId = null;
   ($('tf-name') as HTMLInputElement).value = '';
   ($('tf-duration') as HTMLInputElement).value = '3600';
@@ -1298,9 +1340,9 @@ function newTestForm() {
 }
 
 async function editTest(id: string) {
-  const t = allTests.find(x => x._id === id) || (await api('/api/admin/tests')).find((x:any) => x._id === id);
+  const t = adminTests.find(x => x._id === id) || (await api('/api/admin/tests')).find((x:any) => x._id === id);
   if (!t) return;
-  editingTestId = id;
+  editingTestId = id;testFields(t);
   ($('tf-name') as HTMLInputElement).value = t.name || '';
   ($('tf-duration') as HTMLInputElement).value = String(t.durationSec || 3600);
   ($('tf-status') as HTMLSelectElement).value = t.status || 'live';
@@ -1343,9 +1385,13 @@ async function saveTest() {
   }
   const body: any = {
     name, durationSec, status,
+    subject:$<HTMLInputElement>('tf-subject')!.value||'General',
+    price:Number($<HTMLInputElement>('tf-price')!.value),
+    whatsapp:$<HTMLInputElement>('tf-phone')!.value.replace(/[+ ()-]/g,''),
+    owner:currentUser.isAdmin?$<HTMLSelectElement>('tf-owner')!.value:undefined,
     scheduledAt: scheduled ? new Date(scheduled).toISOString() : null,
     showRanking,
-    active: true,
+    active: editingTestId?undefined:true,
     organiser: {
       name: organiserName,
       logoUrl: organiserLogo,
@@ -1650,7 +1696,9 @@ function newModeratorForm() {
   ($('mf-active') as HTMLSelectElement).value = 'true';
   ['mf-perm-dashboard', 'mf-perm-tests', 'mf-perm-users', 'mf-perm-announcements', 'mf-perm-messages']
     .forEach(id => { const el = $(id) as HTMLInputElement | null; if (el) el.checked = false; });
-  ($('admin-mod-form-title') as HTMLElement).textContent = 'Create New Moderator';
+  $<HTMLInputElement>('mf-perm-dashboard')!.checked=true;
+  $<HTMLInputElement>('mf-perm-tests')!.checked=true;
+  ($('admin-mod-form-title') as HTMLElement).textContent = 'Create academy';
   $('admin-mod-form-card')?.classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1691,14 +1739,14 @@ async function saveModerator() {
     tests:         ($('mf-perm-tests') as HTMLInputElement).checked,
     users:         ($('mf-perm-users') as HTMLInputElement).checked,
     announcements: ($('mf-perm-announcements') as HTMLInputElement).checked,
-    messages:      ($('mf-perm-messages') as HTMLInputElement).checked
+    messages: false
   };
 
   if (!name || !email) { alert('Name and email are required.'); return; }
-  if (!editingModId && !password) { alert('Password is required for new moderators.'); return; }
+  if (!editingModId && !password) { alert('Password is required for new academies.'); return; }
   if (password && password.length < 6) { alert('Password must be at least 6 characters.'); return; }
   if (!Object.values(permissions).some(Boolean)) {
-    if (!confirm('No permissions selected — this moderator will not be able to access any tab. Save anyway?')) return;
+    alert('Choose at least one permission.');return;
   }
 
   const body: any = { name, email, permissions, active };
@@ -1723,7 +1771,7 @@ async function toggleModeratorActive(id: string, currentlyActive: boolean) {
 }
 
 async function deleteModerator(id: string) {
-  if (!confirm('Delete this moderator account? They will no longer be able to log in.')) return;
+  if (!confirm('Delete this academy account? They will no longer be able to log in.')) return;
   try {
     await api(`/api/admin/moderators/${id}`, { method: 'DELETE' });
     loadAdminModerators();
@@ -1747,18 +1795,17 @@ async function loadAdminModerators() {
   try {
     const mods = await api('/api/admin/moderators');
     if (!mods.length) {
-      if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-light);">No moderators yet. Click "+ New Moderator" to create one.</td></tr>';
-      if (cardsEl) cardsEl.innerHTML = '<p style="text-align:center; padding:24px; color:var(--text-light);">No moderators yet.</p>';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-light);">No academies yet. Click "+ New academy" to create one.</td></tr>';
+      if (cardsEl) cardsEl.innerHTML = '<p style="text-align:center; padding:24px; color:var(--text-light);">No academies yet.</p>';
       return;
     }
 
     const permBadges = (p:any) => {
       const list = [
-        p.dashboard && '📊',
-        p.tests && '📝',
-        p.users && '👥',
-        p.announcements && '📢',
-        p.messages && '💬'
+        p.dashboard && 'Overview',
+        p.tests && 'Tests',
+        p.users && 'Students',
+        p.announcements && 'Notices'
       ].filter(Boolean);
       return list.length
         ? `<div class="perm-badges">${list.map(b => `<span class="perm-badge">${b}</span>`).join('')}</div>`
@@ -1885,7 +1932,60 @@ async function handleContactSubmit(e: Event) {
 // ==========================================
 // EVENT WIRING
 // ==========================================
+async function accessPanel(t:any){
+  const start=$('start-test-btn')!;
+  const panel=document.createElement('section');panel.className='access';
+  start.parentElement!.before(panel);
+  if(!t.price){
+    if(!currentUser){
+      panel.innerHTML='<label>Guest display name<input id="guest-name" class="form-input" maxlength="60" placeholder="Name shown in rankings"></label><p>Guest access lasts seven days on this browser. Sign in for permanent history.</p>';
+      start.textContent='Start as guest →';
+    }
+    return;
+  }
+  start.hidden=true;$('restart-btn')?.remove();
+  const signed=currentUser&&!currentUser.guest;
+  const path='/api/exam/tests/'+t._id;
+  let access:any={};
+  if(signed)try{access=await api(path+'/access')}catch{
+    panel.textContent='Could not check your attempts. Reopen this test to retry.';return
+  }
+  if(access.unlocked){
+    const number=access.limit-access.remaining+1;
+    panel.innerHTML=`<h2>Attempt ${number} of ${access.limit}</h2><p>${access.inProgress?'Your timer is running. Resume this attempt before time runs out.':'Your timer starts when you open the questions. A timeout counts as an attempt.'} Your best score counts for ranking.</p>`;
+    start.textContent=access.inProgress?'Resume attempt →':'Start attempt '+number+' →';
+    start.hidden=!!$('resume-btn');return;
+  }
+  if(access.state==='used'||access.state==='revoked'){
+    panel.textContent=access.state==='used'?'All three attempts completed. Your best score is saved.':'Access revoked. Contact the organiser.';
+    return;
+  }
+  $('resume-btn')?.parentElement?.remove();
+  const msg=encodeURIComponent('I would like to buy one key for '+t.name+' ('+t._id.slice(-10).toUpperCase()+') for Rs '+t.price+'. How can I pay?');
+  panel.innerHTML=`<h2>Rs ${t.price} · Three attempts</h2>
+  <p>Register or sign in first. Give the organiser your PrepGate email on WhatsApp. Only that account can use your key.</p>
+  <a class="btn btn-primary" href="https://wa.me/${encodeURIComponent(t.whatsapp)}?text=${msg}" target="_blank" rel="noopener noreferrer">Buy on WhatsApp <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+  ${signed?'<form id="claim"><input aria-label="Access key" class="form-input" required placeholder="Paste access key"><button class="btn btn-primary">Unlock test</button></form><p role="alert" id="key-error"></p>':'<button class="btn btn-ghost" data-nav="login">Sign in to redeem a key</button>'}`;
+  $('claim')?.addEventListener('submit',async e=>{
+    e.preventDefault();
+    try{await api(path+'/redeem',{method:'POST',body:JSON.stringify({code:$('claim')!.querySelector('input')!.value})});loadTestDetail()}
+    catch(err){$('key-error')!.textContent=err.message}
+  });
+}
 function wireEvents() {
+  illustrations();headerEffects();
+  horizon($<HTMLCanvasElement>('horizon')!);
+  horizon($<HTMLCanvasElement>('auth-sky')!);
+  $('review-flag')!.onclick=()=>{
+    if(flagged.has(currentQuestionIndex))flagged.delete(currentQuestionIndex);else flagged.add(currentQuestionIndex);
+    refreshMap();
+  };
+  $('question-map')!.onclick=e=>{
+    const button=(e.target as HTMLElement).closest('button');
+    if(button){currentQuestionIndex=Number(button.dataset.step);renderQuestion();window.scrollTo(0,0)}
+  };
+  $('join')!.onsubmit=e=>{e.preventDefault();openCode($<HTMLInputElement>('join-code')!.value)};
+  $('find-test')!.oninput=renderTestsGrid;
   // Auth tabs
   $('auth-tab-login')?.addEventListener('click', () => setAuthMode('login'));
   $('auth-tab-register')?.addEventListener('click', () => setAuthMode('register'));
@@ -1935,6 +2035,8 @@ function wireEvents() {
   $('exam-submit')?.addEventListener('click', () => {
     // Submit button is only visible on the last question (toggled by renderQuestion).
     // submitExam() has its own double-click guard via `submitting` flag.
+    const blank=questions.filter(q=>!userAnswers[q._id]).length;
+    if((blank||flagged.size)&&!confirm(`Submit with ${blank} unanswered and ${flagged.size} flagged?`))return;
     submitExam(false);
   });
   $('exam-quit')?.addEventListener('click', async () => {
@@ -1944,11 +2046,6 @@ function wireEvents() {
     if (autoSaveTimer) clearInterval(autoSaveTimer);
     showView('view-3');
     loadTestDetail();
-  });
-
-  // Result buttons
-  $('result-view-ranking')?.addEventListener('click', () => {
-    showView('view-6'); loadTestRanking();
   });
 
   // Admin tests tab buttons
@@ -2004,7 +2101,8 @@ async function init() {
     try {
       if (stored.isAdmin || stored.isModerator) {
         // Admin/moderator — ping an admin endpoint
-        await api('/api/admin/stats');
+        const me=await api('/api/admin/me');
+        if(stored.isModerator){stored.permissions=me.permissions;stored.name=me.name}
       } else {
         // Student — ping profile
         await api('/api/exam/profile');
@@ -2027,13 +2125,11 @@ async function init() {
         refreshAdminNavVisibility();
         switchAdminTab(firstPermittedTab(stored.permissions));
       } else {
-        showView('view-1');
-        loadDashboard();
+        navigateTo(direct||stored.guest?'tests':'dashboard');
       }
     }
   } else {
-    setAuthMode('login');
-    showView('view-0');
+    navigateTo('tests');
   }
 }
 

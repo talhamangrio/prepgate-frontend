@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="icon" type="image/svg+xml" href="/prepgate-logo.svg" />
   <meta property="og:title" content="PrepGate — Practice Platform" />
   <meta property="og:description" content="Fast, focused, and reliable practice tools for serious students." />
   <meta property="og:url" content="https://prepgate.netlify.app" />
@@ -27,11 +27,11 @@
   <div class="app-shell">
 
     <!-- ========== VIEW 0: LOGIN / REGISTER ========== -->
-    <section id="view-0" class="view visible active-flex">
+    <section id="view-0" class="view">
       <div class="auth-screen" style="width:100%;">
-        <div class="auth-card">
+        <div class="auth-art"><canvas id="auth-sky" aria-hidden="true"></canvas><h2>Welcome<br><em>to PrepGate.</em></h2></div><div class="auth-card">
           <div class="auth-brand">
-            <div class="brand-mark">PG</div>
+            <img class="brand-mark" alt="" src="/prepgate-logo.svg">
             <h1>PrepGate</h1>
             <p>Practice tests for serious students</p>
           </div>
@@ -56,7 +56,7 @@
             <button id="auth-submit" class="btn btn-primary btn-block btn-lg" type="submit">Login</button>
           </form>
           <p class="text-mut text-center text-sm mt-16">
-            Use your admin email + password to access the admin panel.
+            Students and academies sign in here.<br><button class="btn btn-ghost mt-16" data-nav="tests">Browse without signing in →</button>
           </p>
         </div>
       </div>
@@ -67,22 +67,22 @@
       <nav class="topnav">
         <div class="topnav-inner">
           <div class="topnav-brand">
-            <div class="brand-mark">PG</div>
+            <img class="brand-mark" alt="" src="/prepgate-logo.svg">
             <div class="brand-text">
               <span class="brand-name">PrepGate</span>
               <span class="brand-tag">Student Portal</span>
             </div>
           </div>
-          <div class="topnav-actions">
+          <div class="topnav-actions"><button class="nav-btn login-action" data-nav="login">Sign in</button>
             <button class="nav-btn" data-nav="tests">Tests</button>
             <button class="nav-btn" data-nav="announcements">Announcements</button>
             <div class="nav-menu" data-nav-menu>
               <button class="nav-menu-btn" type="button" aria-label="More options" aria-expanded="false">⋮</button>
               <div class="nav-menu-dropdown">
-                <button class="nav-menu-item" data-nav="profile">👤 Profile</button>
-                <button class="nav-menu-item" data-nav="contact">✉ Contact Us</button>
-                <button class="nav-menu-item" data-nav="developers">⚙ Developers</button>
-                <button class="nav-menu-item danger" data-nav="logout">↩ Logout</button>
+                <button class="nav-menu-item" data-nav="profile">Profile</button>
+                <button class="nav-menu-item" data-nav="contact">Contact Us</button>
+                <button class="nav-menu-item" data-nav="developers">Developers</button>
+                <button class="nav-menu-item danger" data-nav="logout">Logout</button>
               </div>
             </div>
           </div>
@@ -97,10 +97,10 @@
                   <span class="hero-tag">Welcome back</span>
                   <h1>Hello, <span id="dash-name" class="accent">Student</span></h1>
                 </div>
-                <p class="hero-desc">Pick a test, attempt it under real exam conditions, and track your ranking against every other student.</p>
+                <p class="hero-desc">Continue your practice and review your best scores.</p>
               </div>
               <div class="hero-cta">
-                <button class="btn btn-gold btn-lg" data-nav="tests">Enter Tests &rarr;</button>
+                <button class="btn btn-gold btn-lg" data-nav="tests">Browse tests &rarr;</button>
               </div>
             </div>
           </div>
@@ -112,44 +112,28 @@
 
     <!-- ========== VIEW 2: TESTS LIST ========== -->
     <section id="view-2" class="view">
-      <nav class="topnav">
-        <div class="topnav-inner">
-          <div class="topnav-brand">
-            <div class="brand-mark">PG</div>
-            <div class="brand-text">
-              <span class="brand-name">PrepGate</span>
-              <span class="brand-tag">Available Tests</span>
-            </div>
-          </div>
-          <div class="topnav-actions">
-            <button class="nav-btn" data-nav="dashboard">Dashboard</button>
-            <button class="nav-btn" data-nav="announcements">Announcements</button>
-            <div class="nav-menu" data-nav-menu>
-              <button class="nav-menu-btn" type="button" aria-label="More options" aria-expanded="false">⋮</button>
-              <div class="nav-menu-dropdown">
-                <button class="nav-menu-item" data-nav="profile">👤 Profile</button>
-                <button class="nav-menu-item" data-nav="contact">✉ Contact Us</button>
-                <button class="nav-menu-item" data-nav="developers">⚙ Developers</button>
-                <button class="nav-menu-item danger" data-nav="logout">↩ Logout</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </nav>
-      <div class="page">
-        <div class="container">
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">Available Tests</h1>
-              <p class="page-subtitle">Pick a subject to filter, then click a card to view details.</p>
-            </div>
-          </div>
-          <div class="filter-pills" id="subject-pills"></div>
+      <div class="night"><canvas id="horizon" aria-hidden="true"></canvas>
+<nav class="topnav"><div class="topnav-inner">
+<a class="topnav-brand" href="#library"><img class="brand-mark" alt="" src="/prepgate-logo.svg"><span class="brand-name">PrepGate</span></a>
+<div class="site-links"><a href="#library">Test library</a><button data-nav="announcements">Announcements</button><button data-nav="contact">Contact</button></div>
+<div class="topnav-actions"><button class="nav-btn" data-nav="dashboard">Dashboard</button>
+<button class="nav-btn login-action" data-nav="login">Sign in <span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M3 13 13 3M3 3h10v10"/></svg></span></button>
+<div class="nav-menu"><button class="nav-menu-btn" aria-label="More options" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 8h20M2 16h20"/></svg></button>
+<div class="nav-menu-dropdown"><button class="nav-menu-item" data-nav="announcements">Announcements</button><button class="nav-menu-item" data-nav="contact">Contact</button><button class="nav-menu-item" data-nav="profile">Profile</button><button class="nav-menu-item" data-nav="developers">Developers</button><button class="nav-menu-item danger" data-nav="logout">Sign out</button></div></div></div>
+</div></nav>
+<div class="catalogue"><div><h1><span>Find your</span><em>next test.</em></h1>
+<p>Enter your academy’s code or browse the test library.</p>
+<form id="join"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 6 21M18 3l-4 18M3 9h18M2 15h18"/></svg><input required id="join-code" placeholder="Enter test code" aria-label="Test code"><button>Open test <span>→</span></button></form>
+<p id="join-error" role="alert"></p></div></div>
+</div>
+<div class="page" id="library"><div class="container">
+<div class="library-head"><h2>Test library <sup id="total"></sup></h2><label class="lookup"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="find-test" aria-label="Search tests" type="search" placeholder="Search tests"></label></div>
+<div class="filter-pills" id="subject-pills"></div>
           <div class="tests-grid" id="tests-grid"></div>
           <div id="tests-empty" class="empty-state hidden">
-            <div class="emoji">📝</div>
-            <h3>No tests yet</h3>
-            <p>Check back soon — new tests are added regularly.</p>
+            <div class="emoji"></div>
+            <h3>No tests found</h3>
+            <p>Try another search or check back later.</p>
           </div>
         </div>
       </div>
@@ -160,21 +144,21 @@
       <nav class="topnav">
         <div class="topnav-inner">
           <div class="topnav-brand">
-            <div class="brand-mark">PG</div>
+            <img class="brand-mark" alt="" src="/prepgate-logo.svg">
             <div class="brand-text">
               <span class="brand-name">PrepGate</span>
               <span class="brand-tag">Test Detail</span>
             </div>
           </div>
-          <div class="topnav-actions">
+          <div class="topnav-actions"><button class="nav-btn login-action" data-nav="login">Sign in</button>
             <button class="nav-btn" data-nav="tests">Back to Tests</button>
             <div class="nav-menu" data-nav-menu>
               <button class="nav-menu-btn" type="button" aria-label="More options" aria-expanded="false">⋮</button>
               <div class="nav-menu-dropdown">
-                <button class="nav-menu-item" data-nav="profile">👤 Profile</button>
-                <button class="nav-menu-item" data-nav="contact">✉ Contact Us</button>
-                <button class="nav-menu-item" data-nav="developers">⚙ Developers</button>
-                <button class="nav-menu-item danger" data-nav="logout">↩ Logout</button>
+                <button class="nav-menu-item" data-nav="profile">Profile</button>
+                <button class="nav-menu-item" data-nav="contact">Contact Us</button>
+                <button class="nav-menu-item" data-nav="developers">Developers</button>
+                <button class="nav-menu-item danger" data-nav="logout">Logout</button>
               </div>
             </div>
           </div>
@@ -225,7 +209,7 @@
           <span class="exam-question-num" id="exam-q-num">Q 1</span>
           <div id="exam-passage" class="exam-passage hidden"></div>
           <div class="exam-question-text" id="exam-question-text">Loading…</div>
-          <div class="exam-options" id="exam-options"></div>
+          <div class="exam-options" id="exam-options"></div><div id="map-tools"><span id="answered"></span><button id="review-flag" aria-pressed="false">Flag for review</button></div><nav id="question-map" aria-label="Jump to question"></nav>
         </div>
         <div class="exam-bottombar">
           <div class="exam-bottombar-inner">
@@ -243,21 +227,21 @@
       <nav class="topnav">
         <div class="topnav-inner">
           <div class="topnav-brand">
-            <div class="brand-mark">PG</div>
+            <img class="brand-mark" alt="" src="/prepgate-logo.svg">
             <div class="brand-text">
               <span class="brand-name">PrepGate</span>
               <span class="brand-tag">Your Result</span>
             </div>
           </div>
-          <div class="topnav-actions">
+          <div class="topnav-actions"><button class="nav-btn login-action" data-nav="login">Sign in</button>
             <button class="nav-btn" data-nav="tests">Back to Tests</button>
             <div class="nav-menu" data-nav-menu>
               <button class="nav-menu-btn" type="button" aria-label="More options" aria-expanded="false">⋮</button>
               <div class="nav-menu-dropdown">
-                <button class="nav-menu-item" data-nav="profile">👤 Profile</button>
-                <button class="nav-menu-item" data-nav="contact">✉ Contact Us</button>
-                <button class="nav-menu-item" data-nav="developers">⚙ Developers</button>
-                <button class="nav-menu-item danger" data-nav="logout">↩ Logout</button>
+                <button class="nav-menu-item" data-nav="profile">Profile</button>
+                <button class="nav-menu-item" data-nav="contact">Contact Us</button>
+                <button class="nav-menu-item" data-nav="developers">Developers</button>
+                <button class="nav-menu-item danger" data-nav="logout">Logout</button>
               </div>
             </div>
           </div>
@@ -265,11 +249,7 @@
       </nav>
       <div class="page">
         <div class="container">
-          <div class="result-hero" id="result-hero"></div>
-          <div class="row">
-            <button class="btn btn-gold" id="result-view-ranking">View Full Ranking</button>
-            <button class="btn btn-ghost" data-nav="tests">Back to Tests</button>
-          </div>
+          <main class="report" id="result-hero"></main>
         </div>
       </div>
     </section>
@@ -279,21 +259,21 @@
       <nav class="topnav">
         <div class="topnav-inner">
           <div class="topnav-brand">
-            <div class="brand-mark">PG</div>
+            <img class="brand-mark" alt="" src="/prepgate-logo.svg">
             <div class="brand-text">
               <span class="brand-name">PrepGate</span>
               <span class="brand-tag" id="ranking-test-tag">Ranking</span>
             </div>
           </div>
-          <div class="topnav-actions">
+          <div class="topnav-actions"><button class="nav-btn login-action" data-nav="login">Sign in</button>
             <button class="nav-btn" data-nav="tests">Back to Tests</button>
             <div class="nav-menu" data-nav-menu>
               <button class="nav-menu-btn" type="button" aria-label="More options" aria-expanded="false">⋮</button>
               <div class="nav-menu-dropdown">
-                <button class="nav-menu-item" data-nav="profile">👤 Profile</button>
-                <button class="nav-menu-item" data-nav="contact">✉ Contact Us</button>
-                <button class="nav-menu-item" data-nav="developers">⚙ Developers</button>
-                <button class="nav-menu-item danger" data-nav="logout">↩ Logout</button>
+                <button class="nav-menu-item" data-nav="profile">Profile</button>
+                <button class="nav-menu-item" data-nav="contact">Contact Us</button>
+                <button class="nav-menu-item" data-nav="developers">Developers</button>
+                <button class="nav-menu-item danger" data-nav="logout">Logout</button>
               </div>
             </div>
           </div>
@@ -318,22 +298,22 @@
       <nav class="topnav">
         <div class="topnav-inner">
           <div class="topnav-brand">
-            <div class="brand-mark">PG</div>
+            <img class="brand-mark" alt="" src="/prepgate-logo.svg">
             <div class="brand-text">
               <span class="brand-name">PrepGate</span>
               <span class="brand-tag">My Profile</span>
             </div>
           </div>
-          <div class="topnav-actions">
+          <div class="topnav-actions"><button class="nav-btn login-action" data-nav="login">Sign in</button>
             <button class="nav-btn" data-nav="tests">Tests</button>
             <button class="nav-btn" data-nav="dashboard">Dashboard</button>
             <div class="nav-menu" data-nav-menu>
               <button class="nav-menu-btn" type="button" aria-label="More options" aria-expanded="false">⋮</button>
               <div class="nav-menu-dropdown">
-                <button class="nav-menu-item" data-nav="profile">👤 Profile</button>
-                <button class="nav-menu-item" data-nav="contact">✉ Contact Us</button>
-                <button class="nav-menu-item" data-nav="developers">⚙ Developers</button>
-                <button class="nav-menu-item danger" data-nav="logout">↩ Logout</button>
+                <button class="nav-menu-item" data-nav="profile">Profile</button>
+                <button class="nav-menu-item" data-nav="contact">Contact Us</button>
+                <button class="nav-menu-item" data-nav="developers">Developers</button>
+                <button class="nav-menu-item danger" data-nav="logout">Logout</button>
               </div>
             </div>
           </div>
@@ -353,22 +333,22 @@
       <nav class="topnav">
         <div class="topnav-inner">
           <div class="topnav-brand">
-            <div class="brand-mark">PG</div>
+            <img class="brand-mark" alt="" src="/prepgate-logo.svg">
             <div class="brand-text">
               <span class="brand-name">PrepGate</span>
               <span class="brand-tag">Announcements</span>
             </div>
           </div>
-          <div class="topnav-actions">
+          <div class="topnav-actions"><button class="nav-btn login-action" data-nav="login">Sign in</button>
             <button class="nav-btn" data-nav="dashboard">Dashboard</button>
             <button class="nav-btn" data-nav="tests">Tests</button>
             <div class="nav-menu" data-nav-menu>
               <button class="nav-menu-btn" type="button" aria-label="More options" aria-expanded="false">⋮</button>
               <div class="nav-menu-dropdown">
-                <button class="nav-menu-item" data-nav="profile">👤 Profile</button>
-                <button class="nav-menu-item" data-nav="contact">✉ Contact Us</button>
-                <button class="nav-menu-item" data-nav="developers">⚙ Developers</button>
-                <button class="nav-menu-item danger" data-nav="logout">↩ Logout</button>
+                <button class="nav-menu-item" data-nav="profile">Profile</button>
+                <button class="nav-menu-item" data-nav="contact">Contact Us</button>
+                <button class="nav-menu-item" data-nav="developers">Developers</button>
+                <button class="nav-menu-item danger" data-nav="logout">Logout</button>
               </div>
             </div>
           </div>
@@ -387,22 +367,22 @@
       <nav class="topnav">
         <div class="topnav-inner">
           <div class="topnav-brand">
-            <div class="brand-mark">PG</div>
+            <img class="brand-mark" alt="" src="/prepgate-logo.svg">
             <div class="brand-text">
               <span class="brand-name">PrepGate</span>
               <span class="brand-tag">Developers</span>
             </div>
           </div>
-          <div class="topnav-actions">
+          <div class="topnav-actions"><button class="nav-btn login-action" data-nav="login">Sign in</button>
             <button class="nav-btn" data-nav="dashboard">Dashboard</button>
             <button class="nav-btn" data-nav="tests">Tests</button>
             <div class="nav-menu" data-nav-menu>
               <button class="nav-menu-btn" type="button" aria-label="More options" aria-expanded="false">⋮</button>
               <div class="nav-menu-dropdown">
-                <button class="nav-menu-item" data-nav="profile">👤 Profile</button>
-                <button class="nav-menu-item" data-nav="contact">✉ Contact Us</button>
-                <button class="nav-menu-item" data-nav="developers">⚙ Developers</button>
-                <button class="nav-menu-item danger" data-nav="logout">↩ Logout</button>
+                <button class="nav-menu-item" data-nav="profile">Profile</button>
+                <button class="nav-menu-item" data-nav="contact">Contact Us</button>
+                <button class="nav-menu-item" data-nav="developers">Developers</button>
+                <button class="nav-menu-item danger" data-nav="logout">Logout</button>
               </div>
             </div>
           </div>
@@ -465,22 +445,22 @@
       <nav class="topnav">
         <div class="topnav-inner">
           <div class="topnav-brand">
-            <div class="brand-mark">PG</div>
+            <img class="brand-mark" alt="" src="/prepgate-logo.svg">
             <div class="brand-text">
               <span class="brand-name">PrepGate</span>
               <span class="brand-tag">Contact Us</span>
             </div>
           </div>
-          <div class="topnav-actions">
+          <div class="topnav-actions"><button class="nav-btn login-action" data-nav="login">Sign in</button>
             <button class="nav-btn" data-nav="dashboard">Dashboard</button>
             <button class="nav-btn" data-nav="tests">Tests</button>
             <div class="nav-menu" data-nav-menu>
               <button class="nav-menu-btn" type="button" aria-label="More options" aria-expanded="false">⋮</button>
               <div class="nav-menu-dropdown">
-                <button class="nav-menu-item" data-nav="profile">👤 Profile</button>
-                <button class="nav-menu-item" data-nav="contact">✉ Contact Us</button>
-                <button class="nav-menu-item" data-nav="developers">⚙ Developers</button>
-                <button class="nav-menu-item danger" data-nav="logout">↩ Logout</button>
+                <button class="nav-menu-item" data-nav="profile">Profile</button>
+                <button class="nav-menu-item" data-nav="contact">Contact Us</button>
+                <button class="nav-menu-item" data-nav="developers">Developers</button>
+                <button class="nav-menu-item danger" data-nav="logout">Logout</button>
               </div>
             </div>
           </div>
@@ -520,7 +500,7 @@
               </div>
               <div id="contact-alert" class="alert hidden"></div>
               <div class="row">
-                <button class="btn btn-primary btn-lg" id="contact-submit" type="submit">✉ Send Message</button>
+                <button class="btn btn-primary btn-lg" id="contact-submit" type="submit">Send Message</button>
                 <button class="btn btn-ghost" type="button" id="contact-reset">Clear</button>
               </div>
             </form>
@@ -534,34 +514,34 @@
       <div class="admin-shell">
         <aside class="admin-sidebar">
           <div class="topnav-brand" style="margin-bottom:24px;">
-            <div class="brand-mark">PG</div>
+            <img class="brand-mark" alt="" src="/prepgate-logo.svg">
             <div class="brand-text">
               <span class="brand-name" style="color:var(--white);">PrepGate</span>
               <span class="brand-tag" style="color:rgba(255,255,255,0.6);">Admin</span>
             </div>
           </div>
-          <button class="admin-nav-item active" data-admin-tab="dashboard">📊 Dashboard</button>
-          <button class="admin-nav-item" data-admin-tab="tests">📝 Tests</button>
-          <button class="admin-nav-item" data-admin-tab="users">👥 Users</button>
-          <button class="admin-nav-item" data-admin-tab="announcements">📢 Announcements</button>
-          <button class="admin-nav-item" data-admin-tab="messages">💬 Messages <span class="admin-nav-badge" id="admin-msg-badge" style="display:none;"></span></button>
-          <button class="admin-nav-item" data-admin-tab="moderators">👤 Moderators</button>
-          <button class="admin-nav-item" data-admin-tab="logout" style="margin-top:32px; color:rgba(255,255,255,0.6);">↩ Logout</button>
+          <button class="admin-nav-item active" data-admin-tab="dashboard">Overview</button>
+          <button class="admin-nav-item" data-admin-tab="tests">Tests</button>
+          <button class="admin-nav-item" data-admin-tab="keys">Access keys</button><button class="admin-nav-item" data-admin-tab="users">Students</button>
+          <button class="admin-nav-item" data-admin-tab="announcements">Notices</button>
+          <button class="admin-nav-item" data-admin-tab="messages">Messages<span class="admin-nav-badge" id="admin-msg-badge" style="display:none;"></span></button>
+          <button class="admin-nav-item" data-admin-tab="moderators">Academies</button>
+          <button class="admin-nav-item" data-admin-tab="logout" style="margin-top:32px; color:rgba(255,255,255,0.6);">Sign out</button>
         </aside>
         <nav class="admin-mobile-nav" aria-label="Admin navigation">
-          <button class="admin-mobile-nav-item active" data-admin-tab="dashboard">📊</button>
-          <button class="admin-mobile-nav-item" data-admin-tab="tests">📝</button>
-          <button class="admin-mobile-nav-item" data-admin-tab="users">👥</button>
-          <button class="admin-mobile-nav-item" data-admin-tab="announcements">📢</button>
-          <button class="admin-mobile-nav-item" data-admin-tab="messages">💬</button>
-          <button class="admin-mobile-nav-item" data-admin-tab="moderators">👤</button>
-          <button class="admin-mobile-nav-item danger" data-admin-tab="logout">↩</button>
+          <button class="admin-mobile-nav-item active" data-admin-tab="dashboard">Overview</button>
+          <button class="admin-mobile-nav-item" data-admin-tab="tests">Tests</button>
+          <button class="admin-mobile-nav-item" data-admin-tab="keys">Access keys</button><button class="admin-mobile-nav-item" data-admin-tab="users">Students</button>
+          <button class="admin-mobile-nav-item" data-admin-tab="announcements">Notices</button>
+          <button class="admin-mobile-nav-item" data-admin-tab="messages">Messages</button>
+          <button class="admin-mobile-nav-item" data-admin-tab="moderators">Academies</button>
+          <button class="admin-mobile-nav-item danger" data-admin-tab="logout">Sign out</button>
         </nav>
         <main class="admin-main">
-          <!-- Admin: Dashboard -->
+          <div id="staff-title"></div><div id="admin-tab-keys" class="admin-tab-content hidden"><h1 class="page-title">Access keys</h1><div id="keys"></div></div>
           <div id="admin-tab-dashboard" class="admin-tab-content">
-            <h1 class="page-title mb-16">Dashboard</h1>
-            <div class="stats-row" id="admin-stats"></div>
+            <div class="admin-heading"><div><h1 class="page-title">Overview</h1><p id="staff-greeting"></p></div><div id="files"></div></div>
+            <div class="stats-row" id="admin-stats"></div><div id="overview"></div>
           </div>
 
           <!-- Admin: Tests -->
@@ -570,10 +550,13 @@
               <h1 class="page-title">Tests</h1>
               <button class="btn btn-primary" id="admin-new-test-btn">+ New Test</button>
             </div>
-            <div id="admin-tests-alert"></div>
+            <select id="academy-filter" class="form-select mb-16" aria-label="Filter by academy" hidden></select><div id="admin-tests-alert"></div>
             <div class="card mb-16 hidden" id="admin-test-form-card">
               <h3 id="admin-test-form-title" style="margin-bottom:16px;">Create New Test</h3>
-              <div class="grid-2">
+              <div class="grid-2"><label class="form-group">Subject<input id="tf-subject" class="form-input" placeholder="General"></label>
+<label class="form-group" id="owner-field">Managed by<select id="tf-owner" class="form-select"></select></label>
+<label class="form-group">Price in PKR (0 for free)<input id="tf-price" type="number" min="0" class="form-input"></label>
+<label class="form-group">WhatsApp with country code<input type="tel" id="tf-phone" class="form-input" placeholder="923001234567"></label>
                 <div class="form-group">
                   <label class="form-label">Test Name</label>
                   <input id="tf-name" class="form-input" placeholder="e.g. MDCAT Biology Mock 1" />
@@ -716,7 +699,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label">Emoji</label>
-                <input id="ann-emoji" class="form-input" value="📢" maxlength="4" />
+                <input id="ann-emoji" class="form-input" value="" maxlength="4" />
               </div>
               <button class="btn btn-primary" id="ann-create">Create Announcement</button>
             </div>
@@ -762,20 +745,20 @@
           <!-- Admin: Moderators (admin-only; hidden for moderators themselves) -->
           <div id="admin-tab-moderators" class="admin-tab-content hidden">
             <div class="page-header mb-16">
-              <h1 class="page-title">Moderators</h1>
-              <button class="btn btn-primary" id="admin-new-mod-btn">+ New Moderator</button>
+              <h1 class="page-title">Academies</h1>
+              <button class="btn btn-primary" id="admin-new-mod-btn">+ New academy</button>
             </div>
             <div id="admin-mod-notice" class="alert alert-info hidden"></div>
             <div class="card mb-16 hidden" id="admin-mod-form-card">
-              <h3 id="admin-mod-form-title" style="margin-bottom:16px;">Create New Moderator</h3>
+              <h3 id="admin-mod-form-title" style="margin-bottom:16px;">Create New academy</h3>
               <div class="grid-2">
                 <div class="form-group">
                   <label class="form-label">Name</label>
-                  <input id="mf-name" class="form-input" placeholder="e.g. Sara Khan" />
+                  <input id="mf-name" class="form-input" placeholder="Academy name" />
                 </div>
                 <div class="form-group">
                   <label class="form-label">Email</label>
-                  <input id="mf-email" class="form-input" type="email" placeholder="moderator@example.com" />
+                  <input id="mf-email" class="form-input" type="email" placeholder="academy@example.com" />
                 </div>
                 <div class="form-group">
                   <label class="form-label">Password (min 6 chars)</label>
@@ -790,22 +773,22 @@
                 </div>
               </div>
               <div class="form-group">
-                <label class="form-label">Permissions — pick what this moderator can access</label>
+                <label class="form-label">Choose what this academy can access</label>
                 <div class="perm-grid">
-                  <label class="perm-check"><input type="checkbox" id="mf-perm-dashboard" /> <span>📊 Dashboard</span></label>
-                  <label class="perm-check"><input type="checkbox" id="mf-perm-tests" /> <span>📝 Tests</span></label>
-                  <label class="perm-check"><input type="checkbox" id="mf-perm-users" /> <span>👥 Users</span></label>
-                  <label class="perm-check"><input type="checkbox" id="mf-perm-announcements" /> <span>📢 Announcements</span></label>
-                  <label class="perm-check"><input type="checkbox" id="mf-perm-messages" /> <span>💬 Messages</span></label>
+                  <label class="perm-check"><input type="checkbox" id="mf-perm-dashboard" /> <span>Dashboard</span></label>
+                  <label class="perm-check"><input type="checkbox" id="mf-perm-tests" /> <span>Tests and access keys</span></label>
+                  <label class="perm-check"><input type="checkbox" id="mf-perm-users" /> <span>Users</span></label>
+                  <label class="perm-check"><input type="checkbox" id="mf-perm-announcements" /> <span>Announcements</span></label>
+                  <label style="display:none"><input type="checkbox" id="mf-perm-messages" /> <span>Messages</span></label>
                 </div>
               </div>
               <div class="row mt-16">
-                <button class="btn btn-primary" id="admin-mod-save">Save Moderator</button>
+                <button class="btn btn-primary" id="admin-mod-save">Save academy</button>
                 <button class="btn btn-ghost" id="admin-mod-cancel">Cancel</button>
               </div>
             </div>
             <div class="card">
-              <h3 style="margin-bottom:12px;">All Moderators</h3>
+              <h3 style="margin-bottom:12px;">All academies</h3>
               <div class="admin-table-wrap admin-table-desktop">
                 <table class="admin-table" id="admin-mod-table">
                   <thead>
