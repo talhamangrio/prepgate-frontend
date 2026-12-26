@@ -33,7 +33,7 @@
 <a href="#contact" data-nav="contact">Contact</a>
 <a href="#developers" data-nav="developers">Developers</a>
 </div>
-<div class="topnav-actions"><button class="nav-btn" data-nav="dashboard">Dashboard</button>
+<div class="topnav-actions"><button class="nav-btn" data-nav="dashboard" hidden>Dashboard</button>
 <button class="nav-btn login-action" data-nav="login">Sign in <span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M3 13 13 3M3 3h10v10"/></svg></span></button>
 <div class="nav-menu"><button class="nav-menu-btn" aria-label="More options" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 8h20M2 16h20"/></svg></button>
 <div class="nav-menu-dropdown"><button class="nav-menu-item" data-nav="profile">Profile</button><button class="nav-menu-item danger" data-nav="logout">Sign out</button></div></div></div>
@@ -71,31 +71,6 @@
           <p class="text-mut text-center text-sm mt-16">
             Students and academies sign in here.<br><button class="btn btn-ghost mt-16" data-nav="tests">Browse without signing in →</button>
           </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== VIEW 1: STUDENT DASHBOARD ========== -->
-    <section id="view-1" class="view">
-
-      <div class="page">
-        <div class="container">
-          <div class="hero">
-            <div class="hero-content">
-              <div class="hero-greeting">
-                <div>
-                  <span class="hero-tag">Welcome back</span>
-                  <h1>Hello, <span id="dash-name" class="accent">Student</span></h1>
-                </div>
-                <p class="hero-desc">Continue your practice and review your best scores.</p>
-              </div>
-              <div class="hero-cta">
-                <button class="btn btn-gold btn-lg" data-nav="tests">Browse tests &rarr;</button>
-              </div>
-            </div>
-          </div>
-          <div class="stats-row" id="dash-stats"></div>
-          <div class="dash-chart" id="dash-chart"></div>
         </div>
       </div>
     </section>

@@ -199,6 +199,7 @@ function showView(id: string) {
     decision().close();
     if (history.state?.exam) history.back();
   }
+  document.querySelector<HTMLElement>('#site-header [data-nav="dashboard"]')!.hidden = !(currentUser?.isAdmin || currentUser?.isModerator);
   $('site-header')!.hidden=['view-0','view-4','view-9'].includes(id);
   const section=({'view-2':'tests','view-3':'tests','view-5':'tests','view-6':'tests','view-8':'announcements','view-10':'developers','view-11':'contact'} as Record<string,string>)[id];
   $$('.site-links a').forEach(link=>{
@@ -230,8 +231,7 @@ function navigateTo(target: string) {
   switch (target) {
     case 'dashboard':
       if (currentUser?.isAdmin || currentUser?.isModerator) { showView('view-9'); switchAdminTab('dashboard'); return; }
-      showView('view-1'); loadDashboard();
-      break;
+      // Students use the library as their home.
     case 'tests':
       showView('view-2'); loadTestsList();
       break;
@@ -330,61 +330,10 @@ async function handleAuthSubmit(e: Event) {
       const firstTab = firstPermittedTab(data.user.permissions);
       switchAdminTab(firstTab);
     } else {
-      showView('view-1');
-      loadDashboard();
+      navigateTo('tests');
     }
   } catch (err: any) {
     if (errEl) { errEl.textContent = err.message || 'Authentication failed.'; errEl.classList.remove('hidden'); }
-  }
-}
-
-// ==========================================
-// DASHBOARD
-// ==========================================
-async function loadDashboard() {
-  if (!currentUser) {
-    showView('view-0');
-    return;
-  }
-  const nameEl = $('dash-name');
-  if (nameEl) nameEl.textContent = currentUser.name || 'Student';
-  try {
-    const profile = await api('/api/exam/profile');
-    const attempts = profile.attempts || [];
-    const testsCount = new Set(attempts.map((a: any) => String(a.test?._id))).size;
-    const bestScore = attempts.reduce((max: number, a: any) => {
-      const pct = a.totalQuestions ? (a.correctCount / a.totalQuestions) * 100 : 0;
-      return Math.max(max, pct);
-    }, 0);
-    const avgPct = attempts.length ? attempts.reduce((s: number, a: any) => {
-      const pct = a.totalQuestions ? (a.correctCount / a.totalQuestions) * 100 : 0;
-      return s + pct;
-    }, 0) / attempts.length : 0;
-    renderStats('dash-stats', [
-      { label: 'Tests Attempted', value: String(testsCount) },
-      { label: 'Total Submissions', value: String(attempts.length) },
-      { label: 'Best Score', value: `${Math.round(bestScore)}%` },
-      { label: 'Average Score', value: `${Math.round(avgPct)}%` }
-    ]);
-    renderChart([
-      { label: 'Tests Attempted', value: String(testsCount), pct: Math.min(testsCount / 20 * 100, 100) },
-      { label: 'Total Submissions', value: String(attempts.length), pct: Math.min(attempts.length / 30 * 100, 100) },
-      { label: 'Best Score', value: `${Math.round(bestScore)}%`, pct: bestScore },
-      { label: 'Average Score', value: `${Math.round(avgPct)}%`, pct: avgPct }
-    ]);
-  } catch {
-    renderStats('dash-stats', [
-      { label: 'Tests Attempted', value: '0' },
-      { label: 'Total Submissions', value: '0' },
-      { label: 'Best Score', value: '—' },
-      { label: 'Average Score', value: '—' }
-    ]);
-    renderChart([
-      { label: 'Tests Attempted', value: '0', pct: 0 },
-      { label: 'Total Submissions', value: '0', pct: 0 },
-      { label: 'Best Score', value: '—', pct: 0 },
-      { label: 'Average Score', value: '—', pct: 0 }
-    ]);
   }
 }
 
@@ -399,40 +348,6 @@ function renderStats(containerId: string, stats: {label: string, value: string}[
   `).join('');
 }
 
-function renderChart(stats: {label: string, value: string, pct: number}[]) {
-  const c = $('dash-chart');
-  if (!c) return;
-  const maxVal = Math.max(...stats.map(s => s.pct), 1);
-  c.innerHTML = `
-    <div class="chart-bars">
-      ${stats.map(s => {
-        const h = Math.max(Math.round((s.pct / maxVal) * 100), 4);
-        return `
-        <div class="chart-bar-wrap">
-          <div class="chart-bar-value">${escapeHtml(s.value)}</div>
-          <div class="chart-bar-track">
-            <div class="chart-bar-fill" data-height="${h}" style="height:0%"></div>
-          </div>
-          <div class="chart-bar-label">${escapeHtml(s.label)}</div>
-        </div>`;
-      }).join('')}
-    </div>
-  `;
-  // Trigger animation on next frame
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      const bars = c.querySelector('.chart-bars');
-      if (!bars) return;
-      bars.classList.add('animate');
-      bars.querySelectorAll<HTMLElement>('.chart-bar-fill').forEach((bar, i) => {
-        const target = bar.getAttribute('data-height') || '0';
-        setTimeout(() => { bar.style.height = target + '%'; }, i * 120);
-      });
-    });
-  });
-}
-
-// ==========================================
 // TESTS LIST
 // ==========================================
 async function loadTestsList() {
@@ -2156,7 +2071,7 @@ async function init() {
         refreshAdminNavVisibility();
         switchAdminTab(firstPermittedTab(stored.permissions));
       } else {
-        navigateTo(direct||stored.guest?'tests':'dashboard');
+        navigateTo('tests');
       }
     }
   } else {
