@@ -11,8 +11,8 @@ export function setupChapters(){
   document.querySelectorAll('.chapter').forEach((section,i)=>{
     const tracks=Array.from({length:13},(_,n)=>`<ellipse cx="227" cy="128" rx="${111+n*6}" ry="${72+n*3}" transform="rotate(${-35+n*4} 227 128)"/>`).join('');
     section.insertAdjacentHTML('beforeend',`<svg class="orbit-art" aria-hidden="true" viewBox="0 0 450 255" fill="none">
-      <g stroke="#98bcff" stroke-width=".7" opacity=".58">${tracks}</g>
-      <g class="traveller"><circle cx="227" cy="128" r="52" fill="#11296b" stroke="#799ef7"/>
+      <g stroke="#a9eed9" stroke-width=".7" opacity=".58">${tracks}</g>
+      <g class="traveller"><circle cx="227" cy="128" r="52" fill="#17654e" stroke="#88e8cb"/>
       <g transform="translate(227 128)" stroke="#ffe1a4" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">${marks[i]}</g></g>
       <g class="satellite" fill="#ffe1a4"><circle cx="339" cy="128" r="6"/><circle cx="100" cy="128" r="3"/></g>
     </svg>`);

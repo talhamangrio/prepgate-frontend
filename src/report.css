@@ -1,4 +1,4 @@
-:root{--report-line:#dce1ef;--muted:#52607c;--right:#209277;--wrong:#da6452;--blank:#b1bbd1;--spring:cubic-bezier(.22,1.58,.44,1)}
+:root{--report-line:#ddeee9;--muted:#55796e;--right:#209277;--wrong:#da6452;--blank:#b3cfc7;--spring:cubic-bezier(.22,1.58,.44,1)}
 .roll-label{display:inline-flex;overflow:hidden;vertical-align:middle;line-height:1.45;white-space:pre}
 .roll-label i{position:relative;font-style:normal;transition:transform .41s cubic-bezier(.16,1,.3,1)}
 .roll-label i:after{content:attr(data-echo);position:absolute;inset:100% auto auto 0}
@@ -8,7 +8,7 @@
 #subject-pills{padding-block:15px;margin-block:7px 11px}
 #subject-pills .pill{padding:0;border:none;background:none;box-shadow:none}
 #subject-pills .pill>span{display:flex;align-items:center;gap:8px;padding:10px 17px;border-radius:14px;background:white;border:1px solid var(--stroke);box-shadow:0 3px 0 var(--stroke);transition:transform .39s var(--spring),background-color .24s,color .24s,box-shadow .3s}
-#subject-pills .active>span{background:var(--ink);border-color:var(--ink);box-shadow:0 3px 0 #495375}
+#subject-pills .active>span{background:var(--ink);border-color:var(--ink);box-shadow:0 3px 0 #4c7267}
 #subject-pills .pill:not(.active):is(:hover,:focus-visible)>span{color:var(--accent);border-color:var(--mist)}
  :is(a,button):focus-visible .roll-label i{transform:translateY(-100%)}
  #subject-pills .pill>span{transform:translateY(calc(-6px * var(--lift,0))) scale(calc(1 + .055 * var(--lift,0)))}

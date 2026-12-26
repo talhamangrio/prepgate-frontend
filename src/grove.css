@@ -1,0 +1,98 @@
+:root,:root[data-pg-mode=night]{--ink:#103e36;--cloud:#faf9f2;--stroke:#dadfd4;--accent:#116350;--starlight:#ffe47c;--text-light:#57736a;--deep:#073e35;--gutter:6vw;--width:1230px}
+:root[data-pg-mode=night]{--cloud:#081f1d;--ink:#ecf7ee;--paper:#12322c;--stroke:#244940;--text-light:#abc7be}
+#site-header{background:var(--cloud);color:var(--ink)}
+#site-header :is(.brand-name,.site-links a,.theme-toggle){color:var(--ink);border-color:var(--stroke)}
+#site-header .login-action{background:var(--ink);color:var(--cloud);padding-inline:22px}
+#site-header .site-links a:after{background:#1b9c71}
+#view-2>.night{background:#063d34;margin:auto;width:min(94%,1320px);border-radius:34px}
+.catalogue{padding-block:53px 60px;position:relative}
+.catalogue h1{font-size:clamp(54px,6.1vw,89px);font-weight:640;line-height:1.04}
+.catalogue h1 em{color:#d6fb8f;font-size:1.08em}
+.catalogue p{color:#d6eae0}
+#join{box-shadow:none;width:min(100%,415px);border-radius:30px}
+#join button{background:#d6fb8f!important;color:#093e34!important;border-radius:26px}
+.scene{position:absolute;height:100%;width:55%;right:-1px;bottom:0;pointer-events:none}
+#view-2 .page{padding-top:30px}
+#subject-pills .pill>span{box-shadow:none;border-radius:28px}
+#subject-pills .active>span{background:#10604e;border-color:#10604e;color:white}
+.library-row{padding:9px}
+.library-row .cover{min-height:100px;padding:20px;border-radius:15px}
+.library-row .cover h3{margin-top:13px;width:100%;font-size:clamp(20px,1.8vw,25px);color:#113e34}
+.art-0{--wash:#ddf0df;--etch:#21614c}.art-1{--wash:#fff0c1;--etch:#885324}.art-2{--wash:#f8dfcf;--etch:#8b4539}
+.library-row footer button{color:var(--ink)}
+.library-row footer button span{background:#d6fb8f;color:#103e36}
+.library-row .facts{padding:14px 0}
+@media(max-width:740px){
+ #view-2>.night{border-radius:21px}
+ .catalogue{padding:30px 12px 210px}
+ .catalogue h1{font-size:49px}
+ .catalogue p{font-size:14px}
+ .scene{height:208px;width:100%;right:0}
+ #join input{font-size:13px}
+}
+#site-header .site-links a[aria-current]{color:var(--ink)}
+#view-2 .library-row footer button span{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;color:#0a473b}
+#view-2 .library-row footer button{color:var(--ink)}
+#view-2 .library-row .cover small{font-weight:600}
+:root[data-pg-mode=night] #subject-pills .active>span{background:#d6fb8f;color:#093e34;border-color:#d6fb8f}
+:root[data-pg-mode=night] #view-2>.night{background:#092f2e}
+:root[data-pg-mode=night] .scene #sky stop:nth-child(1){stop-color:#112b49}
+:root[data-pg-mode=night] .scene #sky stop:nth-child(2){stop-color:#376580}
+:root[data-pg-mode=night] .scene #sky stop:nth-child(3){stop-color:#87cfb8}
+:root[data-pg-mode=night] .scene circle{r:38px;cy:154px;cx:367px;fill:#fff6ce}
+:root[data-pg-mode=night] .scene #bird{fill:#fff6ce}
+:root[data-pg-mode=night] .scene path[fill="#55be91"]{fill:#228670}
+:root[data-pg-mode=night] .scene path[fill="#198066"]{fill:#14574c}
+:root[data-pg-mode=night] .scene path[fill="#93ce91"]{fill:#639e96}
+:root[data-pg-mode=night] .scene path[fill="#45ad89"]{fill:#407f7f}
+:root[data-pg-mode=night] .scene path[fill="#1d8066"]{fill:#246160}
+:root[data-pg-mode=night] .scene path[fill="#105443"]{fill:#143e3c}
+:root[data-pg-mode=night] .scene path[fill="#0b5344"]{fill:#0a3835}
+:root[data-pg-mode=night] .scene path[fill="#0b5544"]{fill:#0c423f}
+:root[data-pg-mode=night] #join{background:#12322c;border:1px solid #6c877d}
+:root[data-pg-mode=night] input::placeholder{color:#aac9be}
+:root[data-pg-mode=night] #view-2 .library-row .cover{background:#1b443c}
+:root[data-pg-mode=night] #view-2 .library-row .cover h3{color:#edfff8}
+:root[data-pg-mode=night] .cover small{color:#d6fb8f}
+.admin-sidebar,.admin-mobile-nav{background:#063d34}
+.admin-main .test-tile .cover{border-color:var(--etch);background:var(--wash)}
+.admin-main .test-tile .edit,.admin-main #admin-new-test-btn{background:var(--ink);color:var(--cloud)}
+.admin-sidebar .admin-nav-item.active{color:#073e35;background:#d6fb8f}
+@media(min-width:1050px){.scene{transform:translateX(5%)}}
+:root{--night:#063d34;--blue-page:var(--cloud);--blue-border:var(--stroke);--report-line:var(--stroke);--mist:#bce6cf;--sky-line:var(--stroke);--paper-ink:var(--ink)}
+#site-header :is(.nav-menu-btn,.nav-btn:not(.login-action)){color:var(--ink);border-color:var(--stroke)}
+#site-header :focus-visible{outline-color:var(--ink)}
+#site-header .login-action:hover{transform:translateY(-2px)}
+#site-header .theme-toggle:hover{background:#75ba9a38}
+#view-2 .catalogue{z-index:1}
+.scene circle,.scene path,.scene stop{transition:fill .55s,cy .6s,cx .6s,r .6s,stop-color .6s}
+html:not(.still) .scene .birds{animation:glide 9s ease-in-out infinite alternate}
+html:not(.still) .scene use[href="#star"]{animation:shimmer 3.2s ease-in-out infinite alternate}
+.scene use[href="#star"]:nth-child(even){animation-delay:-2s}
+@keyframes glide{to{transform:translate(24px,-12px)}}
+@keyframes shimmer{from{opacity:.3}to{opacity:1}}
+[data-pg-mode=night] .admin-main .test-tile .cover{background:#1b443c}
+[data-pg-mode=night] .admin-main .test-tile .cover small{color:#d6fb8f}
+[data-pg-mode=night] .admin-mobile-nav-item.active{color:#073e35;background:#d6fb8f}
+[data-pg-mode=night] #site-header .nav-menu-dropdown{background:var(--paper)}
+[data-pg-mode=night] .exam-timer{color:#063d34}
+@media(min-width:741px) and (max-width:1050px){
+ .catalogue>div{max-width:49%}
+ .scene{width:50%}
+}
+@media(max-width:740px){
+ .catalogue>div{width:100%;min-width:0}
+ #site-header .login-action{padding:8px 12px}
+ .scene{width:100%;height:205px}
+}
+@media(max-width:380px){
+ #site-header .brand-name{font-size:17px}
+ #site-header .login-action{padding:7px 9px}
+ .catalogue h1{font-size:42px}
+ #join button{padding-inline:10px}
+ #join button .roll-label{font-size:12px}
+}
+[data-pg-mode=night] .admin-main .test-tile .icon-btn.edit{color:#073e35;background:#d6fb8f}
+[data-pg-mode=night] .admin-main .test-tile .cover{border-left-color:#74c6a9}
+[data-pg-mode=night] .scene .birds{fill:#fff6ce}
+.scene #bird{fill:inherit}

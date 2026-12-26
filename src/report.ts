@@ -2,17 +2,17 @@ import {subjectIcon} from './interaction';
 
 function summit(){
   const stars=Array.from({length:78},(_,n)=>`<circle cx="${(n*177)%501}" cy="${(n*n*19+31)%267}" r="${n%4===0?1.35:.7}" fill="white" opacity="${.22+(n%6)*.11}"/>`).join('');
-  const contours=Array.from({length:24},(_,n)=>`<path d="M-20 ${225+n*5} Q110 ${194+6*n} 220 ${248+4*n} T540 ${188+6*n}" fill="none" stroke="#90b5ff" opacity=".36" stroke-width=".8"/>`).join('');
+  const contours=Array.from({length:24},(_,n)=>`<path d="M-20 ${225+n*5} Q110 ${194+6*n} 220 ${248+4*n} T540 ${188+6*n}" fill="none" stroke="#a2edd6" opacity=".36" stroke-width=".8"/>`).join('');
   return `<svg class="summit" viewBox="0 0 500 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs><radialGradient id="twilight" cx=".78" cy=".66" r=".71"><stop stop-color="#ffbf92"/><stop offset=".18" stop-color="#7797fa"/><stop offset=".44" stop-color="#254bb6"/><stop offset="1" stop-color="#0b153c"/></radialGradient></defs>
+    <defs><radialGradient id="twilight" cx=".78" cy=".66" r=".71"><stop stop-color="#ffbf92"/><stop offset=".18" stop-color="#89e8cb"/><stop offset=".44" stop-color="#2ead87"/><stop offset="1" stop-color="#0e392c"/></radialGradient></defs>
     <rect width="500" height="320" fill="url(#twilight)"/>${stars}
-    <g fill="none" stroke="#cbdfff" opacity=".26"><circle cx="390" cy="203" r="113"/><circle cx="390" cy="203" r="153"/><circle cx="390" cy="203" r="158"/></g>
+    <g fill="none" stroke="#d4f6ec" opacity=".26"><circle cx="390" cy="203" r="113"/><circle cx="390" cy="203" r="153"/><circle cx="390" cy="203" r="158"/></g>
     <circle cx="390" cy="203" r="51" fill="#ffe5ae"/>
-    <path d="M0 235 109 197 187 224 254 192 286 201 326 172 372 207 421 181 459 199 500 164V320H0Z" fill="#4565b5"/>
-    <path d="M0 212 104 241 154 229 191 235 249 214 271 218 324 192 354 201 389 179 433 208 470 213 500 199V320H0Z" fill="#182e76"/>
-    <path d="M0 244 101 224 171 247 279 230 333 219 367 202 389 179 403 190 420 233 500 265V320H0Z" fill="#102054"/>
-    <path d="M389 179 367 202 333 219 278 231 345 208Z" fill="#a5beff"/>
-    <path d="M0 219Q85 207 203 249T500 219V320H0Z" fill="#09173f"/>${contours}
+    <path d="M0 235 109 197 187 224 254 192 286 201 326 172 372 207 421 181 459 199 500 164V320H0Z" fill="#4cae90"/>
+    <path d="M0 212 104 241 154 229 191 235 249 214 271 218 324 192 354 201 389 179 433 208 470 213 500 199V320H0Z" fill="#1e7057"/>
+    <path d="M0 244 101 224 171 247 279 230 333 219 367 202 389 179 403 190 420 233 500 265V320H0Z" fill="#14503e"/>
+    <path d="M389 179 367 202 333 219 278 231 345 208Z" fill="#b4f0de"/>
+    <path d="M0 219Q85 207 203 249T500 219V320H0Z" fill="#0d3b2d"/>${contours}
     <path class="trail" d="M88 321Q132 273 258 270T291 239Q241 230 320 223T389 179" fill="none" stroke="#ffe0a2" stroke-width="2.4" pathLength="1"/>
     <path d="M389 180V130" stroke="white" stroke-width="2"/><path class="pennant" d="M389 130Q403 124 422 134L412 140 421 150Q401 141 389 147Z" fill="#ffce76"/>
   </svg>`;

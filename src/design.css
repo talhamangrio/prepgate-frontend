@@ -2,12 +2,12 @@
   --font-display:'Plus Jakarta Sans Variable',sans-serif;
   --font-body:'Inter Variable',sans-serif;
   --serif:'Fraunces Variable',Georgia,serif;
-  --ink:#142944;--accent:#1746b6;--deep:#10264c;--paper:#fff;
+  --ink:#174134;--accent:#22ab82;--deep:#144838;--paper:#fff;
   --blue-deep:var(--deep);--blue-darkest:var(--ink);--text-darkest:var(--ink);
-  --text-mid:#43546a;--text-light:#52657e;--blue-mid:var(--accent);--blue-bright:var(--accent);
-  --blue-border:#d8e0ec;--blue-page:#f5f7fb;--blue-light:#e9f0ff;--gold:#ffce71;
-  --line:1px solid var(--blue-border);--shadow-sm:0 3px 8px #132f5606;
-  --shadow-md:0 8px 26px #16264509;--shadow-lg:0 12px 40px #1626450c;
+  --text-mid:#46675d;--text-light:#557b70;--blue-mid:var(--accent);--blue-bright:var(--accent);
+  --blue-border:#d9ebe5;--blue-page:#f5fbf9;--blue-light:#edfbf7;--gold:#ffce71;
+  --line:1px solid var(--blue-border);--shadow-sm:0 3px 8px #17524006;
+  --shadow-md:0 8px 26px #19423609;--shadow-lg:0 12px 40px #1942360c;
   --radius-lg:16px;--radius-md:11px;
 }
 html,body{overflow-x:clip;color:var(--ink);font-variant-numeric:tabular-nums}

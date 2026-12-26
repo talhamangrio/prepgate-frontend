@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-  <link rel="icon" type="image/svg+xml" href="/prepgate-logo.svg" />
+  <link rel="icon" type="image/svg+xml" href="/prepgate-logo.svg?v=green" />
   <meta property="og:title" content="PrepGate — Practice Platform" />
   <meta property="og:description" content="Fast, focused, and reliable practice tools for serious students." />
   <meta property="og:url" content="https://prepgate.netlify.app" />
@@ -27,7 +27,7 @@
 <body>
   <div class="app-shell">
 <header hidden class="night" id="site-header"><nav class="topnav" aria-label="Main navigation"><div class="topnav-inner">
-<a class="topnav-brand" href="#tests" data-nav="tests"><img class="brand-mark" alt="" src="/prepgate-logo.svg"><span class="brand-name">PrepGate</span></a>
+<a class="topnav-brand" href="#tests" data-nav="tests"><img class="brand-mark" alt="" src="/prepgate-logo.svg?v=green"><span class="brand-name">PrepGate</span></a>
 <div class="site-links">
 <a href="#tests" data-nav="tests">Test library</a>
 <a href="#announcements" data-nav="announcements">Announcements</a>
@@ -45,7 +45,7 @@
       <div class="auth-screen" style="width:100%;">
         <div class="auth-art"><canvas id="auth-sky" aria-hidden="true"></canvas><h2>Welcome<br><em>to PrepGate.</em></h2></div><div class="auth-card">
           <div class="auth-brand">
-            <img class="brand-mark" alt="" src="/prepgate-logo.svg">
+            <img class="brand-mark" alt="" src="/prepgate-logo.svg?v=green">
             <h1>PrepGate</h1>
             <p>Practice tests for serious students</p>
           </div>
@@ -78,12 +78,41 @@
 
     <!-- ========== VIEW 2: TESTS LIST ========== -->
     <section id="view-2" class="view">
-      <div class="night"><canvas id="horizon" aria-hidden="true"></canvas>
+      <div class="night">
 
 <div class="catalogue"><div><h1><span>Find your</span><em>next test.</em></h1>
 <p>Enter your academy’s code or browse the test library.</p>
 <form id="join"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 6 21M18 3l-4 18M3 9h18M2 15h18"/></svg><input required id="join-code" placeholder="Enter test code" aria-label="Test code"><button>Open test <span>→</span></button></form>
 <p id="join-error" role="alert"></p></div></div>
+<svg class="scene" aria-hidden="true" focusable="false" viewBox="0 0 640 440" preserveAspectRatio="xMaxYMax meet" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#6ce2c0"/><stop offset=".62" stop-color="#fff5a8"/><stop offset="1" stop-color="#ffc16b"/></linearGradient>
+<linearGradient id="rim" x2=".95" y2=".5"><stop stop-color="#0f5749"/><stop offset=".56" stop-color="#5ecea5"/><stop offset="1" stop-color="#217b66"/></linearGradient>
+<linearGradient id="road" x2="0" y2="1"><stop stop-color="#ffe17f"/><stop offset="1" stop-color="#fefff0"/></linearGradient>
+<clipPath id="gate"><path d="M183 440V202a146 146 0 0 1 292 0V440Z"/></clipPath>
+<path id="arch" d="M134 440V199a195 195 0 0 1 390 0V440"/>
+<path id="bird" d="M0 0q7 0 10 5 2-7 11-9-8 5-10 13Q7 3 0 0"/>
+<path id="star" d="M0-15Q1 0 12 0 1 1 0 15-1 1-12 0-1-1 0-15" fill="#edffb7"/>
+</defs>
+<g fill="none" stroke="#87c998" opacity=".34"><use href="#arch"/><use href="#arch" transform="translate(-18 -16) scale(1.055)"/><use href="#arch" transform="translate(-37 -34) scale(1.112)"/><use href="#arch" transform="translate(-57 -54) scale(1.174)"/></g>
+<path fill="url(#rim)" d="M152 440V200a177 177 0 1 1 354 0V440Z"/>
+<path fill="#116957" d="M168 440V201a161 161 0 1 1 322 0V440Z"/>
+<g clip-path="url(#gate)">
+<rect width="640" height="440" fill="url(#sky)"/>
+<circle cx="345" cy="216" r="67" fill="#fffddd"/>
+<path fill="#93ce91" d="M144 250l74-55 100 56 94-44 91-50v284H144"/>
+<path fill="#45ad89" d="M128 208q96 10 191 66 44-39 210-62v230H128"/>
+<path fill="#1d8066" d="M151 220q65-7 213 76l150-58v204H151"/>
+<path fill="#105443" d="M144 342q222-92 372-91v190H144"/>
+<g class="birds" fill="#114d41"><use href="#bird" x="262" y="156"/><use href="#bird" x="300" y="137"/><use href="#bird" x="368" y="120"/></g>
+</g>
+<path fill="#0b5344" d="M0 440Q162 225 399 333T640 298V440Z"/>
+<path fill="#198066" d="M640 440V271Q544 249 308 372L66 440Z"/>
+<path fill="#55be91" d="M0 440v-48q119-131 426 48"/>
+<path fill="#0b5544" d="M640 440V313Q559 300 316 440"/>
+<path fill="url(#road)" d="M333 261C189 304 518 303 354 353Q197 400 226 440H50Q90 383 325 347C457 327 216 300 333 261"/>
+<use href="#star" x="89" y="112"/><use href="#star" x="555" y="193"/><use href="#star" transform="translate(592 170) scale(.5)"/><use href="#star" transform="translate(60 246) scale(.62)"/>
+</svg>
 </div>
 <div class="page" id="library"><div class="container">
 <div class="library-head"><h2>Test library <sup id="total"></sup></h2><label class="lookup"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="find-test" aria-label="Search tests" type="search" placeholder="Search tests"></label></div>
@@ -272,7 +301,7 @@
       <div class="admin-shell">
         <aside class="admin-sidebar">
           <div class="topnav-brand" style="margin-bottom:24px;">
-            <img class="brand-mark" alt="" src="/prepgate-logo.svg">
+            <img class="brand-mark" alt="" src="/prepgate-logo.svg?v=green">
             <div class="brand-text">
               <span class="brand-name" style="color:var(--white);">PrepGate</span>
               <span class="brand-tag" style="color:rgba(255,255,255,0.6);">Admin</span>

@@ -22,11 +22,11 @@ button,input,textarea,select {letter-spacing:inherit}
 .exam-body {padding:clamp(23px,5vh,64px) 22px 40px}
 .exam-question-text {font-weight:680;line-height:1.42;letter-spacing:-.03em;font-size:clamp(22px,2.1vw,30px);overflow-wrap:anywhere}
 .exam-option-text {font-size:16px;letter-spacing:-.012em;overflow-wrap:anywhere}
-#exam-dialog {margin:auto;padding:clamp(21px,4vw,36px);width:min(450px,92vw);border:0;border-radius:23px;background:white;color:var(--night);box-shadow:0 28px 98px #06112942}
+#exam-dialog {margin:auto;padding:clamp(21px,4vw,36px);width:min(450px,92vw);border:0;border-radius:23px;background:white;color:var(--night);box-shadow:0 28px 98px #08271e42}
 #exam-dialog[open] {animation:enter .22s ease-out}
-#exam-dialog::backdrop {background:#050e2bbc;backdrop-filter:blur(7px)}
+#exam-dialog::backdrop {background:#08281ebc;backdrop-filter:blur(7px)}
 #exam-dialog h2 {font:710 clamp(24px,4vw,31px)/1.22 var(--font-display);letter-spacing:-.045em;margin:19px 0 10px}
-.decision-label {font-size:13px;font-weight:600;background:#eff3ff;color:var(--accent);border-radius:8px;width:fit-content;padding:6px 10px}
+.decision-label {font-size:13px;font-weight:600;background:#f2fcf9;color:var(--accent);border-radius:8px;width:fit-content;padding:6px 10px}
 #decision-copy,#decision-error {font:400 15px/1.62 var(--font-body);color:var(--text-mid)}
 #decision-error:not(:empty) {color:#b32844;margin-top:8px}
 .decision-actions {display:flex;gap:9px;margin-top:26px}

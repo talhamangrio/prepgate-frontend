@@ -14,7 +14,7 @@ import {motionOff,setupChapters} from './shell';
 import {headerEffects, keyEffects, subjectIcon} from './interaction';
 import {report} from './report';
 import {horizon} from './horizon';
-import {motif} from './motif';
+import './grove.css';
 
 // ==========================================
 // CONFIG
@@ -435,7 +435,7 @@ function testCardHtml(t:any){
   const soon=t.status==='coming_soon';
   const theme=testTheme(t);
   return `<article class="library-row art-${theme}" data-test-card="${t._id}">
-    <div class="cover">${motif(theme)}
+    <div class="cover">
     <small>${escapeHtml(t.organiser?.show?t.organiser.name:t.subject)}</small>
     <h3>${escapeHtml(t.name)}</h3></div>
     <div class="facts"><span>${t.totalQuestions} ${t.totalQuestions===1?'question':'questions'}</span><span>${formatDuration(t.durationSec)}</span>
@@ -1897,7 +1897,6 @@ async function accessPanel(t:any){
 }
 function wireEvents() {
   illustrations();setupChapters();headerEffects();
-  horizon($<HTMLCanvasElement>('horizon')!);
   horizon($<HTMLCanvasElement>('auth-sky')!);
   $('review-flag')!.onclick=()=>{
     if(flagged.has(currentQuestionIndex))flagged.delete(currentQuestionIndex);else flagged.add(currentQuestionIndex);
