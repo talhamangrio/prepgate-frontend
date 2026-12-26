@@ -401,27 +401,9 @@
                 <button class="btn btn-ghost" id="admin-test-cancel">Cancel</button>
               </div>
             </div>
-            <div class="card mb-16">
-              <h3 style="margin-bottom:12px;">All Tests</h3>
-              <div class="admin-table-wrap admin-table-desktop">
-                <table class="admin-table" id="admin-tests-table">
-                  <thead>
-                    <tr>
-                      <th>Name</th>
-                      <th>Visibility</th>
-                      <th>Status</th>
-                      <th>Ranking</th>
-                      <th>Organiser</th>
-                      <th>Duration</th>
-                      <th>Questions</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody id="admin-tests-tbody"></tbody>
-                </table>
-              </div>
-              <div class="admin-cards-mobile" id="admin-tests-cards" aria-hidden="true"></div>
-            </div>
+            <section class="test-shelf"><h3>All tests</h3>
+              <div id="admin-tests-cards"></div>
+            </section>
             <div class="card mb-16">
               <h3 style="margin-bottom:12px;">Upload Questions (CSV)</h3>
               <p class="text-mut text-sm mb-16">CSV header: <code>question,A,B,C,D,correct,passage,explanation</code>. Upload <strong>replaces</strong> all existing questions for the selected test.</p>

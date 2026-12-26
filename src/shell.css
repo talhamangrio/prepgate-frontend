@@ -109,3 +109,19 @@ body{font-family:var(--font-body);font-optical-sizing:auto}
 }
 .still *,.still *::before,.still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 .still .roll-label i{transform:none!important}
+#admin-tab-tests>.card{padding:clamp(16px,3vw,32px);border:1px solid var(--stroke);border-radius:22px;box-shadow:var(--shadow-sm)}
+#admin-tab-tests>.card h3,.test-shelf>h3{font-size:22px;letter-spacing:-.04em;margin-bottom:16px}
+#admin-tab-tests .form-input,#admin-tab-tests .form-select,#admin-tab-tests textarea{border-radius:12px;background:#f7f9ff}
+#admin-tests-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px;margin-bottom:28px}
+.test-tile{background:white;border:1px solid var(--stroke);border-radius:23px;padding:10px;display:flex;flex-direction:column;gap:12px;min-width:0;animation:rise .45s var(--ease) backwards;transition:transform .32s,box-shadow .32s}
+.test-tile:hover{transform:translateY(-4px);box-shadow:0 12px 32px #142c6614}
+.test-tile:hover .motif{transform:rotate(-5deg) scale(1.1)}
+.test-tile .cover{min-height:130px;padding:19px}
+.test-tile .cover h3{font-size:23px;color:var(--night)}
+.tile-meta,.tile-owner{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:0 9px;font-size:14px;color:var(--ink)}
+.tile-owner{font-size:13px;color:var(--text-light);overflow-wrap:anywhere}
+.test-tile .offline{background:#edf0f6;color:#525c73}
+.test-tile .admin-card-actions{display:flex;gap:7px;margin-top:auto;border-top:1px solid var(--stroke);padding:13px 4px 4px}
+.test-tile .icon-btn{flex:1;padding:10px 4px;border-radius:11px;font-size:13px;transition:transform .2s}
+.test-tile .edit{background:var(--night);color:white}
+.test-tile .icon-btn:hover{transform:translateY(-2px)}

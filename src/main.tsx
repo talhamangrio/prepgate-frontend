@@ -514,9 +514,10 @@ function openCode(value:string){
   $('join-error')!.textContent=matches.length===1?'':'Check the code or ask for a direct link.';
   if(matches.length===1){currentTest=matches[0];showView('view-3');loadTestDetail()}
 }
+function testTheme(t:any){return /biolog|medical|mdcat/i.test(t.name+' '+t.subject)?0:/english|language|usat/i.test(t.name+' '+t.subject)?1:/physic|ecat/i.test(t.name+' '+t.subject)?2:parseInt(t._id.slice(-2),16)%4}
 function testCardHtml(t:any){
   const soon=t.status==='coming_soon';
-  const theme=/biolog|medical|mdcat/i.test(t.name+' '+t.subject)?0:/english|language|usat/i.test(t.name+' '+t.subject)?1:/physic|ecat/i.test(t.name+' '+t.subject)?2:parseInt(t._id.slice(-2),16)%4;
+  const theme=testTheme(t);
   return `<article class="library-row art-${theme}" data-test-card="${t._id}">
     <div class="cover">${motif(theme)}
     <small>${escapeHtml(t.organiser?.show?t.organiser.name:t.subject)}</small>
@@ -1254,46 +1255,10 @@ async function loadAdminTests() {
     filter.value=owners.has(value)?value:'';
     filter.onchange=()=>loadAdminTests();
     const tests=adminTests.filter(t=>!filter.value||(t.owner||'platform')===filter.value);
-    const tbody = $('admin-tests-tbody');
     const cardsEl = $('admin-tests-cards');
     if (!tests.length) {
-      if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-light);">No tests yet. Click "+ New Test" to create one.</td></tr>';
       if (cardsEl) cardsEl.innerHTML = '<p style="text-align:center; padding:24px; color:var(--text-light);">No tests yet. Click "+ New Test" to create one.</p>';
     } else {
-      const rows = tests.map((t:any) => {
-        const status = t.status || 'live';
-        const statusCls = !t.active ? 'hidden' : status;
-        const statusLabel = !t.active ? 'Hidden' : (status === 'live' ? 'Live' : 'Coming Soon');
-        const visibilityChip = t.active
-          ? '<span class="indicator-chip on">Visible</span>'
-          : '<span class="indicator-chip off">Hidden</span>';
-        const sched = formatDateTime(t.scheduledAt) === '—' ? '' : '📅 ' + formatDateTime(t.scheduledAt);
-        // Ranking + organiser indicators
-        const rankingChip = t.showRanking === false
-          ? '<span class="indicator-chip off">Off</span>'
-          : '<span class="indicator-chip on">On</span>';
-        const org = t.organiser || {};
-        const organiserChip = (org.show === true && org.name)
-          ? `<span class="indicator-chip org" title="${escapeHtml(org.tagline || '')}">${escapeHtml(org.name)}</span>`
-          : '<span class="indicator-chip off">—</span>';
-        return `
-          <tr>
-            <td><strong>${escapeHtml(t.name)}</strong><br>${escapeHtml(t.academyName||'PrepGate')} · ${t._id.slice(-10).toUpperCase()} · ${t.price?'Rs '+t.price:'Free'}<br><span class="text-mut text-sm">${sched}</span></td>
-            <td>${visibilityChip}</td>
-            <td><span class="mini-status ${statusCls}">${statusLabel}</span></td>
-            <td>${rankingChip}</td>
-            <td>${organiserChip}</td>
-            <td>${formatDuration(t.durationSec)}</td>
-            <td>${t.totalQuestions || 0}</td>
-            <td>
-              <button class="icon-btn edit" data-edit="${escapeHtml(t._id)}">Edit</button>
-              <button class="icon-btn ${t.active ? 'warn' : 'success'}" data-toggle="${escapeHtml(t._id)}">${t.active ? 'Hide' : 'Show'}</button>
-              <button class="icon-btn danger" data-delete="${escapeHtml(t._id)}">Delete</button>
-            </td>
-          </tr>`;
-      }).join('');
-      if (tbody) tbody.innerHTML = rows;
-      // Mobile cards (stacked, no horizontal scroll)
       if (cardsEl) {
         cardsEl.innerHTML = tests.map((t:any) => {
           const status = t.status || 'live';
@@ -1307,27 +1272,17 @@ async function loadAdminTests() {
           const organiserChip = (org.show === true && org.name)
             ? `<span class="indicator-chip org">🎯 ${escapeHtml(org.name)}</span>`
             : '';
+          const theme=testTheme(t);
           return `
-            <div class="admin-card-item">
-              <div class="admin-card-row">
-                <div>
-                  <div class="admin-card-name">${escapeHtml(t.name)}</div>
-                  <div class="admin-card-sub">${escapeHtml(t.academyName||'PrepGate')} · ${t._id.slice(-10).toUpperCase()} · ${t.price?'Rs '+t.price:'Free'}</div>
-                  ${sched ? `<div class="admin-card-sub">📅 ${sched}</div>` : ''}
-                  <div class="admin-card-sub" style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap;">
-                    ${rankingChip} ${organiserChip}
-                  </div>
-                </div>
-                <span class="mini-status ${statusCls}">${statusLabel}</span>
+            <div class="test-tile art-${theme}">
+              <div class="cover">${motif(theme)}
+                <small>${escapeHtml(t.subject||'General')}</small>
+                <h3>${escapeHtml(t.name)}</h3>
               </div>
-              <div class="admin-card-row">
-                <span class="admin-card-label">Duration</span>
-                <span class="admin-card-value">${formatDuration(t.durationSec)}</span>
-              </div>
-              <div class="admin-card-row">
-                <span class="admin-card-label">Questions</span>
-                <span class="admin-card-value">${t.totalQuestions || 0}</span>
-              </div>
+              <div class="tile-meta"><span class="mini-status ${t.active?statusCls:'offline'}">${statusLabel}</span><b>${t.price?'Rs '+t.price:'Free'}</b></div>
+              <div class="tile-owner">${escapeHtml(t.academyName||'PrepGate')} · ${t._id.slice(-10).toUpperCase()}</div>
+              <div class="tile-meta">${t.totalQuestions||0} questions · ${formatDuration(t.durationSec)} ${rankingChip}</div>
+              ${sched ? '<small>'+sched+'</small>' : ''}${organiserChip}
               <div class="admin-card-actions">
                 <button class="icon-btn edit" data-edit="${escapeHtml(t._id)}">✎ Edit</button>
                 <button class="icon-btn ${t.active ? 'warn' : 'success'}" data-toggle="${escapeHtml(t._id)}">${t.active ? '⊘ Hide' : '◉ Show'}</button>
@@ -1336,8 +1291,8 @@ async function loadAdminTests() {
             </div>`;
         }).join('');
       }
-      // Wire up both desktop + mobile buttons
-      [tbody, cardsEl].forEach(scope => {
+      // Shared card actions
+      [cardsEl].forEach(scope => {
         if (!scope) return;
         scope.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => editTest((b as HTMLElement).dataset.edit!)));
         scope.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => toggleTestActive((b as HTMLElement).dataset.toggle!)));
@@ -1349,9 +1304,7 @@ async function loadAdminTests() {
     const csvSel = $('csv-test-id'); if (csvSel) csvSel.innerHTML = opts;
     const dlSel = $('dl-test-id'); if (dlSel) dlSel.innerHTML = opts;
   } catch (err:any) {
-    const tbody = $('admin-tests-tbody');
     const cardsEl = $('admin-tests-cards');
-    if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--red);">${escapeHtml(err.message)}</td></tr>`;
     if (cardsEl) cardsEl.innerHTML = `<p style="text-align:center; padding:24px; color:var(--red);">${escapeHtml(err.message)}</p>`;
   }
 }
